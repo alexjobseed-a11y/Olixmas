@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Countdown to Christmas</title>
+<meta name="claude:search" content="An interactive pixel-art Christmas advent calendar played as five retro minigames, one unlocking each day from December 21 to 25. A dog and two cats get Christmas ready: catch falling stars, repeat a bauble spell, twirl a majorette stick, run a snowy canicross and knock down campaign posters by rolling stones. Night sky, falling snow, 8-bit sound.">
+<meta name="description" content="5 days, 5 games. Loqui, Wicca and Sirius are getting Christmas ready for you.">
+<meta property="og:title" content="Countdown to Christmas">
+<meta property="og:description" content="5 days, 5 games, 5 tickets. From Ale to Oli, through the magic mirror.">
+<meta property="og:image" content="https://alexjobseed-a11y.github.io/olixmas/img/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1030">
+<style>
+@font-face{font-family:P2;src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b1030;overflow:hidden;overscroll-behavior:none}
+body{font-family:P2,monospace;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+#app{position:fixed;top:0;right:0;bottom:0;left:0;max-width:520px;margin:0 auto;overflow:hidden}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%}
+.ov{position:absolute;display:none}
+.btn{font-family:P2,monospace;font-size:11px;line-height:1.6;color:#fff;background:#101433;border:4px solid #fff;box-shadow:0 0 0 4px #101433;padding:12px 10px;cursor:pointer;text-align:center}
+.btn:active{background:#ffd23f;color:#101433}
+@keyframes bl{50%{opacity:0}}
+#title{top:0;right:0;bottom:0;left:0;flex-direction:column;align-items:center;padding-top:9vh;text-align:center;pointer-events:none}
+#title h1{font-size:20px;line-height:1.55;font-weight:400;color:#ffd23f;text-shadow:3px 3px 0 #b3202a,6px 6px 0 #101433}
+#title h2{font-size:11px;font-weight:400;margin-top:14px;line-height:1.8;text-shadow:2px 2px 0 #101433}
+#title .to{color:#9ff;margin-top:14px;font-size:13px;text-shadow:2px 2px 0 #101433}
+#tap{left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#101433;animation:bl 1s steps(1) infinite}
+#cal{left:8px;right:8px;top:calc(62px + env(safe-area-inset-top));display:none;gap:6px;flex-wrap:wrap}
+#cal .d{flex:1;position:relative;font-family:P2,monospace;color:#fff;background:#b3202a;border:3px solid #fff;box-shadow:0 0 0 3px #101433;padding:8px 2px 7px;text-align:center;cursor:pointer;min-height:84px}
+#cal .d b{display:block;font-size:15px;font-weight:400;margin:5px 0 7px}
+#cal .d small{display:block;font-size:7px;line-height:1.5}
+#cal .d i{display:block;font-style:normal;font-size:9px;color:#ffd23f;margin-top:4px;letter-spacing:-1px}
+#cal .d.lock{background:#2a2f63;color:#8d94c9;border-color:#8d94c9}
+#cal .d.today{animation:pulse 1s ease-in-out infinite;background:#1f7a3a}
+#cal .d.done{background:#101433}
+@keyframes pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#calh{left:0;right:0;text-align:center;font-size:10px;line-height:1.7;text-shadow:2px 2px 0 #101433;top:calc(16px + env(safe-area-inset-top))}
+#calh b{display:block;color:#ffd23f;font-size:14px;font-weight:400;margin-bottom:4px}
+#dlg{left:10px;right:10px;top:calc(58px + env(safe-area-inset-top));min-height:122px;background:#101433;border:4px solid #fff;box-shadow:0 0 0 4px #101433,inset 0 0 0 3px #3a3f86;padding:14px 12px 18px 82px;z-index:4}
+#face{position:absolute;left:10px;top:14px;width:62px;height:62px;display:flex;align-items:flex-end;justify-content:center;background:#1b2150;border:3px solid #3a3f86;overflow:hidden}
+#face img{max-width:100%;max-height:100%;image-rendering:auto}
+#face .q{font-size:22px;color:#8d94c9;align-self:center}
+#nm{position:absolute;top:-16px;left:10px;padding:6px 8px 5px;font-size:10px;background:#101433;border:3px solid #fff}
+#tx{font-size:10.5px;line-height:1.85;min-height:60px;word-wrap:break-word}
+#nx{position:absolute;right:12px;bottom:8px;font-size:10px;animation:bl .8s steps(1) infinite}
+#hud{top:calc(56px + env(safe-area-inset-top));left:12px;right:12px;font-size:10px;line-height:1.7;text-shadow:2px 2px 0 #101433;pointer-events:none}
+#hud .r{display:flex;justify-content:space-between}
+#bar{height:10px;border:3px solid #fff;margin-top:6px;background:#101433}
+#bar i{display:block;height:100%;width:0;background:#ffd23f}
+#pop{left:0;right:0;top:24%;text-align:center;font-size:13px;color:#ffd23f;text-shadow:2px 2px 0 #101433,-2px -2px 0 #101433;pointer-events:none;display:block;opacity:0;transition:opacity .2s}
+.card{left:16px;right:16px;top:50%;transform:translateY(-50%);background:#101433;border:4px solid #ffd23f;box-shadow:0 0 0 4px #101433,inset 0 0 0 3px #b3202a;padding:16px 14px;text-align:center;z-index:5;max-height:calc(100% - 30px);overflow-y:auto}
+.card .k{font-size:9px;color:#ffd23f;letter-spacing:1px}
+.card .t{font-size:15px;line-height:1.6;margin-top:10px}
+.card .m{font-size:10px;line-height:1.9;margin-top:12px;color:#dfe3ff;text-align:left}
+.card .m p{margin-bottom:8px}
+.card .m em{font-style:normal;color:#ffd23f}
+.card .stars{font-size:26px;color:#ffd23f;margin-top:12px;letter-spacing:4px;text-shadow:2px 2px 0 #b3202a}
+.card .stars s{text-decoration:none;color:#3a3f86;text-shadow:none}
+.card .sc{font-size:10px;color:#7cf27c;margin-top:10px;line-height:1.7}
+.card .btn{display:block;width:100%;margin-top:16px;font-size:12px}
+.card .pic{display:block;height:min(130px,17vh);margin:12px auto 0;image-rendering:auto}
+.card .xp{font-size:10px;color:#7cf27c;margin-top:9px}
+#gwrap{position:relative;width:min(100%,340px,33.4vh);margin:10px auto 0}#ganim{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#gtix{display:block;width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+#gnav{display:flex;gap:8px;justify-content:center;margin-top:10px}#gnav .btn{width:auto;margin:0}#gnav .sm{flex:0 0 52px;padding:12px 0}#gsave{flex:1 1 auto}#ggo{margin-top:12px}
+#cal .tix{flex:0 0 100%;margin:4px 0 0;font-family:P2,monospace;font-size:9px;color:#101433;background:#ffd23f;border:3px solid #fff;padding:6px 8px;cursor:pointer;pointer-events:auto}
+.card .s{font-size:9px;margin-top:10px;color:#ff9ec7;line-height:1.7}
+#ach .m{text-align:center}
+#ach .tbc{font-size:13px;color:#ff9ec7;margin-top:16px;text-shadow:2px 2px 0 #b3202a;animation:hb 1.2s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.lnk{display:block;margin:12px auto 0;background:none;border:0;color:#9aa3d6;font-family:P2,monospace;font-size:8px;text-decoration:underline;cursor:pointer;padding:6px}
+#toast{left:20px;right:20px;top:38%;padding:14px 10px;background:rgba(11,16,48,.92);border:3px solid #8d94c9;text-align:center;font-size:10px;line-height:1.9;z-index:6;pointer-events:none}
+#mute{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:36px;height:36px;font-family:P2,monospace;font-size:9px;color:#fff;background:#101433;border:3px solid #fff;z-index:7}
+#back{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;height:36px;padding:0 8px;font-family:P2,monospace;font-size:8px;color:#fff;background:#101433;border:3px solid #fff;z-index:7;display:none}
+.c-loqui{color:#7cf27c}.c-ale{color:#ff6b6b}.c-wicca{color:#ff8ad8}.c-sirius{color:#ffd23f}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div class="ov" id="title"><h1>COUNTDOWN<br>TO CHRISTMAS</h1><h2>5 days &middot; 5 games<br>with Loqui, Wicca &amp; Sirius</h2><div class="to" id="tto"></div></div>
+  <div class="ov" id="tap">TAP TO START</div>
+  <div class="ov" id="calh"></div>
+  <div class="ov" id="cal"></div>
+  <div class="ov" id="hud"><div class="r"><span id="hudt"></span><span id="huds"></span></div><div id="bar"><i id="bari"></i></div></div>
+  <div class="ov" id="pop"></div>
+  <div class="ov" id="dlg"><div id="face"></div><div id="nm"></div><div id="tx"></div><div id="nx">&#9660;</div></div>
+  <div class="ov card" id="rules"><div class="k" id="rk"></div><div class="t" id="rt"></div><div class="m" id="rm"></div><button class="btn" id="rgo">PLAY</button></div>
+  <div class="ov card" id="res"><div class="k" id="resk"></div><div class="t" id="rest"></div><div class="stars" id="ress"></div><div class="sc" id="ressc"></div><button class="btn" id="resgo">CONTINUE</button><button class="lnk" id="resagain">play again</button></div>
+  <div class="ov card" id="ach">
+    <div class="k">THE END?</div>
+    <img class="pic" id="achpic" src="img/fin-family3.gif" alt="" style="height:auto;width:min(100%,240px,28vh);border:3px solid #ffd23f;box-shadow:0 0 0 3px #b3202a">
+    <div class="t" id="acht"></div>
+    <div class="m" id="achm"></div>
+    <div class="tbc">TO BE CONTINUED...</div>
+    <div class="s">Mid-January a little puppy joins the pack.<br>Oli, Loqui, Wicca, Sirius, the puppy and Ale:<br>all together. ❤</div>
+    <div class="stars" id="achs" style="font-size:12px"></div>
+    <button class="lnk" id="achback">back to the calendar</button>
+  </div>
+  <div class="ov card" id="gift"><div class="k" id="gk">A TICKET FROM ALE</div><div id="gwrap"><img id="gtix" alt="Ticket"><canvas id="ganim" width="720" height="1120"></canvas></div><div class="s" id="gh">Use it whenever you want.<br>Long-press the ticket to save it.</div><div id="gnav"><button class="btn sm" id="gprev">&#9664;</button><button class="btn" id="gsave">SAVE TICKET</button><button class="btn sm" id="gnext">&#9654;</button></div><button class="btn" id="ggo">KEEP IT</button></div>
+  <div class="ov" id="toast"></div>
+  <button id="back">&#9664; CALENDAR</button>
+  <button id="mute" aria-label="Sound">&#9834;</button>
+</div>
+<script>
+(function(){
+'use strict';
+// ---------- personalisation: ?to=Name&msg=Text ; ?day=N opens the first N days (preview) ----------
+var Q={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){if(!kv)return;var i=kv.indexOf('=');var k=decodeURIComponent(i<0?kv:kv.slice(0,i));var v=i<0?'':kv.slice(i+1);try{v=decodeURIComponent(v.replace(/\+/g,' '));}catch(e){}Q[k]=v;});
+var PREVIEW=false; // true only in Ale's preview copy: every day open
+var NAME=(Q.to||'Oli').replace(/[<>]/g,'').slice(0,18);
+var MSG=(Q.msg||'Five games, five tickets, one magic mirror, zero fascists. See you in January. \u2764 Ale').slice(0,220);
+var $=function(id){return document.getElementById(id);};
+var app=$('app'),cv=$('cv'),cx=cv.getContext('2d');
+$('tto').textContent='for '+NAME;
+function vis(id,on,d){$(id).style.display=on?(d||'block'):'none';}
+
+// ---------- calendar: which days are open ----------
+var DAYS=[21,22,23,24,25];
+function openCount(){if(PREVIEW)return 5;if(Q.day)return Math.max(1,Math.min(5,+Q.day||1));var n=new Date(),c=0;for(var i=0;i<5;i++)if(n>=new Date(2026,11,DAYS[i],0,0,0))c++;return Math.max(1,c);}
+var KEY='advent2026-'+NAME.toLowerCase(),SAVE={st:[0,0,0,0,0],sc:[0,0,0,0,0]};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.st)SAVE=sv;}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
+function totalStars(){var t=0;for(var i=0;i<5;i++)t+=SAVE.st[i];return t;}
+
+// ---------- sound (8-bit, WebAudio) ----------
+var AC=null,muted=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function tone(f,d,type,vol,slide){if(muted||!AC)return;var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);}
+function seq(notes,step,type){notes.forEach(function(n,i){setTimeout(function(){if(n)tone(n,step/1000*0.9,type,0.06);},i*step);});}
+var SFX={
+  blip:function(){tone(880+Math.random()*80,0.03,'square',0.025);},
+  ok:function(){seq([660,990],70);},
+  jump:function(){tone(300,0.18,'square',0.05,700);},
+  star:function(){seq([1046,1318,1568],50);},
+  bump:function(){tone(140,0.2,'sawtooth',0.06,70);},
+  nope:function(){tone(200,0.15,'square',0.04,150);},
+  thud:function(){tone(180,0.1,'triangle',0.09,90);},
+  shake:function(){tone(240+Math.random()*60,0.06,'square',0.04,320);},
+  fanfare:function(){seq([523,659,784,1046,0,784,1046],110);}
+};
+function buzz(ms){if(!muted&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}}
+$('mute').onclick=function(e){e.stopPropagation();muted=!muted;this.innerHTML=muted?'&times;':'&#9834;';if(!muted){audio();SFX.ok();}};
+
+// ---------- canvas: 1 unit = 4 css px ----------
+var PX=4,W=0,H=0,DPR=1;
+function resize(){var r=app.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);W=r.width/PX;H=r.height/PX;CH=Math.min(H*0.085,W*0.17);}
+window.addEventListener('resize',resize);
+var CH=16; // Sirius' standing height in units; every cat is scaled from it
+
+// Ale's sprites (cut from her sheets by design/cut.py, never redrawn). Loqui's sheet is still missing: a shadow placeholder stands in.
+// Cats: si/sw = Sirius idle/move sheet, wi/ww = Wicca idle/move sheet (see design/cut.py)
+var SP={};
+var LIST=['p-gift','p-open','p-pine','p-star','p-tree','p-rock','p-log'];
+['si','sw','wi','ww','li','lw'].forEach(function(p){for(var k=1;k<=16;k++)LIST.push(p+'-'+(k<10?'0':'')+k);});
+['ab-1','ab-2','ab-3','ab-4','ab-5','ab-6','ab-7','ab-8','ab-9','ab-10','ab-can','bg-square','bg-forest','bg-parade','bg-street','bg-wall','pr-can','pr-can-smoke','pr-gas-s','pr-gas-m','pr-gas-l','pr-window','gg-1','gg-2','gg-3','gg-4','gg-5','gg-6','gg-7','gg-8','lb-1','lb-2','lb-3','bg-brianson','bg-brianson2','ac-1','ac-2','ac-3','ac-4','ac-5','ac-6','al-1','al-2','al-3','al-4','wx-1','wx-2','sx-1','sx-2','pr-mirror','pr-portal','pr-jar','pr-env','pr-ticket','pr-rn','pr-rn-torn','sc-1','sc-2','sc-3','rs-1','rs-2','rs-3','rs-4','rs-5','rs-6','rs-7','rs-8','pp-1','pp-2','pp-3','pp-4','at-1','at-2','at-3','at-4','bt-1','bt-2','bt-3','bt-4','gx-1','gx-2','gx-3','gt-1','gt-2','gt-3','gt-4','gt-5','gt-6','gs-1','gs-2','gs-3','gs-4','gs-5','gs-6','gk-1','gk-2','gk-3','gk-4','gk-5','gk-6','gc-1','gc-2','gc-3','gc-4','gc-5','gc-6','sa-1','sa-2','sa-3','sa-4','sa-5','sa-6','gj-1','gj-2','gj-3','gj-4','gj-5','gj-6'].forEach(function(n){LIST.push(n);});
+LIST.forEach(function(n){var i=new Image();i.src='img/'+n+'.webp';SP[n]=i;});
+function ok(n){var i=SP[n];return i&&i.complete&&i.naturalWidth>0;}
+// draw sprite n, bottom centre at (x,y), sc units per pixel
+var RIM=0; // characters get a soft light rim so they stand out on Ale's busy backgrounds
+function spr(n,x,y,sc,flip,alpha){if(!ok(n))return 0;var im=SP[n],w=im.naturalWidth*sc,h=im.naturalHeight*sc;cx.save();if(alpha!=null)cx.globalAlpha=alpha;if(RIM){cx.shadowColor='rgba(255,238,200,.9)';cx.shadowBlur=5*DPR;}cx.translate(x,y);if(flip)cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();return w;}
+function sprH(n,x,y,h,flip,alpha){if(!ok(n))return 0;return spr(n,x,y,h/SP[n].naturalHeight,flip,alpha);}
+// one scale per sheet, from Ale's size reference (design/size-reference.png): standing, Wicca = 1.21 x Sirius, Loqui = 2.34 x Sirius.
+// h = Sirius' standing height in units.
+// Ale: ab = black bloc action sheet, al = black bloc standing poses, ac = casual (mirror sheet); all ~3.3 x Sirius.
+// wx/sx = Wicca/Sirius snowball throws (design/cats-throw.png).
+var REF={si:211,sw:183,wi:188,ww:154,li:103,lw:84,gg:83,lb:90,ab:109,al:200,ac:75,wx:277,sx:309,at:143,gx:165,sa:145};
+function cat(n,x,y,h,flip){return spr(n,x,y,h/REF[n.slice(0,2)],flip);}
+// soft ground shadow under a character
+function shade(x,y,w){cx.fillStyle='rgba(5,6,20,.45)';cx.beginPath();cx.ellipse(x,y,w/2,w/9,0,0,7);cx.fill();}
+function cyc(pre,a,b,fps){var k=a+Math.floor(NOW*fps)%(b-a+1),n=pre+'-'+(k<10?'0':'')+k;return SP[n]?n:pre+'-'+k;} // si-01.. / ab-1..
+// Loqui by role (or a sprite name); k = size multiplier
+var LQP={stand:'li-01',sit:'li-02',happy:'li-15',twirl:'li-11',nose:'li-14',jump:'lw-11',joy:'li-15'};
+function lqs(p){return p==='run'?cyc('lw',5,8,10):(LQP[p]||p);}
+function loqui(p,x,y,k,flip){return cat(lqs(p),x,y,CH*(k||1),flip);}
+
+// ---------- background ----------
+var stars=[],flakes=[],t0=performance.now(),NOW=0;
+function seedBg(){stars=[];for(var i=0;i<70;i++)stars.push([Math.random(),Math.random()*0.6,Math.random()*6]);flakes=[];for(var k=0;k<70;k++)flakes.push([Math.random()*130,Math.random()*260,0.3+Math.random()*0.9,Math.random()*6]);}
+function px(x,y,w,h){cx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));}
+function sky(){var bands=['#0b1030','#101640','#16205a','#1d2a6d','#26357d'];var bh=H*0.62/bands.length;for(var i=0;i<bands.length;i++){cx.fillStyle=bands[i];px(0,i*bh,W,bh+1);}cx.fillStyle='#26357d';px(0,H*0.62,W,H);
+ for(var s=0;s<stars.length;s++){var st=stars[s];cx.fillStyle=Math.sin(NOW*2+st[2])>-0.6?'#fff':'#7d88c9';px(st[0]*W,st[1]*H,1,1);}
+ var mx=Math.floor(W*0.8),my=Math.floor(H*0.1);cx.fillStyle='#fff6d6';for(var y=-5;y<=5;y++)for(var x=-5;x<=5;x++)if(x*x+y*y<=26)px(mx+x,my+y,1,1);cx.fillStyle='#e8dcae';px(mx+1,my-2,2,2);px(mx-3,my+1,1,1);}
+function ridge(base,amp,seed,col,off){cx.fillStyle=col;for(var x=0;x<W;x++){var X=x+(off||0);var h=amp*(0.55+0.3*Math.sin(X*0.045+seed)+0.15*Math.sin(X*0.13+seed*2));var top=Math.floor(base-h);px(x,top,1,H-top);cx.fillStyle='#e9eef9';px(x,top,1,h>amp*0.75?3:1);cx.fillStyle=col;}}
+function snowfall(dt){cx.fillStyle='#fff';for(var i=0;i<flakes.length;i++){var f=flakes[i];f[1]+=f[2]*dt*14;f[0]+=Math.sin(NOW+f[3])*0.3*dt*10;if(f[1]>H){f[1]=-2;f[0]=Math.random()*W;}if(f[0]<0)f[0]+=W;if(f[0]>W)f[0]-=W;px(f[0],f[1],f[2]>0.9?2:1,1);}}
+function snowfield(gy){cx.fillStyle='#e9eef9';px(0,gy-6,W,H);cx.fillStyle='#c9d3ee';for(var x=0;x<W;x+=7)px(x,gy-6+(x%3),3,1);}
+// Ale's painted backgrounds (design/backgrounds-props.png). Portrait ones cover the screen; wide ones are scaled so that
+// the line 'frac' of the picture sits on the ground line gy, tiled mirrored (no seams) when the scene scrolls.
+var BGFILL={'bg-forest':['#757da0','#6472b9',0,1.1],'bg-street':['#303f8f','#837cca',1,0.95]}; // top colour, bottom colour, stars above, height (share of screen)
+// The ground line: portrait pictures cover the screen, so the line 'frac' of the picture may not land exactly on gy;
+// bgY gives where it really is, and characters stand there (on Ale's painted floor).
+function bgY(n,gy,frac){if(!ok(n))return gy;var im=SP[n],w=im.naturalWidth,h=im.naturalHeight;if(h<=w)return gy;var s=Math.max(W/w,H/h),y0=Math.max(H-h*s,Math.min(0,gy-frac*h*s));return y0+frac*h*s;}
+function bg(n,gy,frac,off,cxf){if(!ok(n)){land(gy,off);return gy;}var ret=bgY(n,gy,frac);var im=SP[n],w=im.naturalWidth,h=im.naturalHeight,sm=cx.imageSmoothingEnabled;cx.imageSmoothingEnabled=false;
+ if(h>w){var s=Math.max(W/w,H/h),y0=Math.max(H-h*s,Math.min(0,gy-frac*h*s));cx.drawImage(im,(W-w*s)/2,y0,w*s,h*s);}
+ else{var F=BGFILL[n]||['#222','#222',0,0.6],s2=H*F[3]/h,tw=w*s2,th=h*s2,ty=gy-frac*th;
+  cx.fillStyle=F[0];px(0,0,W,ty+1);if(F[2]){for(var q=0;q<stars.length;q++){var st=stars[q];if(st[1]*H<ty){cx.fillStyle=Math.sin(NOW*2+st[2])>-0.6?'#fff':'#7d88c9';px(st[0]*W,st[1]*H,1,1);}}}
+  if(off==null){cx.drawImage(im,W/2-(cxf||0.5)*tw,ty,tw,th);}
+  else{var o=(off*1)%(2*tw);if(o<0)o+=2*tw;for(var k=-1;k<4;k++){var x=k*tw-o;if(x>W||x+tw<0)continue;if(((k%2)+2)%2){cx.save();cx.translate(x+tw,ty);cx.scale(-1,1);cx.drawImage(im,0,0,tw,th);cx.restore();}else cx.drawImage(im,x,ty,tw,th);}}
+  // soft edge where the picture meets the plain sky above it
+  var gr=cx.createLinearGradient(0,ty,0,ty+10);gr.addColorStop(0,F[0]);gr.addColorStop(1,'rgba('+parseInt(F[0].slice(1,3),16)+','+parseInt(F[0].slice(3,5),16)+','+parseInt(F[0].slice(5,7),16)+',0)');cx.fillStyle=gr;cx.fillRect(0,ty,W,10);
+  cx.fillStyle=F[1];px(0,ty+th-1,W,H);}
+ cx.imageSmoothingEnabled=sm;cx.fillStyle='rgba(8,10,32,.16)';cx.fillRect(0,0,W,H);return ret;}
+function land(gy,off){sky();ridge(gy-H*0.06,H*0.16,1.3,'#3a4790',(off||0)*0.2);ridge(gy-H*0.02,H*0.10,4.1,'#2c3878',(off||0)*0.45);snowfield(gy);}
+
+// floating texts (canvas, css px)
+var floats=[];
+function float(t,x,y,col){floats.push({t:t,x:x,y:y,l:0.9,c:col||'#ffd23f'});}
+function drawFloats(dt){cx.save();cx.setTransform(DPR,0,0,DPR,0,0);cx.font='10px P2, monospace';cx.textAlign='center';for(var i=floats.length-1;i>=0;i--){var f=floats[i];f.l-=dt;f.y-=dt*8;if(f.l<=0){floats.splice(i,1);continue;}cx.globalAlpha=Math.min(1,f.l*2);cx.fillStyle='#101433';cx.fillText(f.t,f.x*PX+2,f.y*PX+2);cx.fillStyle=f.c;cx.fillText(f.t,f.x*PX,f.y*PX);}cx.restore();}
+var popT=null;function pop(t,ms){var p=$('pop');p.textContent=t;p.style.opacity=1;clearTimeout(popT);popT=setTimeout(function(){p.style.opacity=0;},ms||900);}
+var toastT=null;function toast(t){var e=$('toast');e.innerHTML=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none';},2200);}
+// confetti (code pixels)
+var conf=[];function burst(x,y,n){var cols=['#ffd23f','#ff5a5a','#7cf27c','#9ff','#ff8ad8','#fff'];for(var i=0;i<n;i++)conf.push({x:x,y:y,vx:(Math.random()-0.5)*90,vy:-30-Math.random()*70,c:cols[i%cols.length],l:1.6+Math.random()});}
+function drawConf(dt){for(var i=conf.length-1;i>=0;i--){var p=conf[i];p.l-=dt;p.vy+=120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0||p.y>H){conf.splice(i,1);continue;}cx.fillStyle=p.c;px(p.x,p.y,1.5,1.5);}}
+
+// ---------- dialogue ----------
+var NAMES={loqui:'LOQUI',wicca:'WICCA',sirius:'SIRIUS',ale:'ALE'};
+var queue=[],typing=null,full='',onDone=null;
+function say(lines,done){queue=lines.slice();onDone=done;vis('dlg',true);next();}
+function face(who,p){$('face').innerHTML='<img src="img/'+(who==='loqui'?(p==='run'?'lw-05':lqs(p)):p)+'.webp" alt="">';}
+function next(){if(!queue.length){vis('dlg',false);var d=onDone;onDone=null;if(d)d();return;}var l=queue.shift();if(l.set)for(var k in l.set)SC[k]=l.set[k];if(l.set&&l.set.mir)burst(W*0.64,H*0.45,40);POSE[l.who]=l.p||POSE[l.who];face(l.who,POSE[l.who]);var nm=$('nm');nm.textContent=NAMES[l.who];nm.className='c-'+l.who;HOP[l.who]=NOW;full=l.text.replace(/\{N\}/g,NAME);var shown=0;$('tx').textContent='';$('nx').style.visibility='hidden';clearInterval(typing);typing=setInterval(function(){shown+=2;$('tx').textContent=full.slice(0,shown);if(shown%4===0)SFX.blip();if(shown>=full.length){clearInterval(typing);typing=null;$('nx').style.visibility='visible';}},28);}
+function dlgTap(){if(typing){clearInterval(typing);typing=null;$('tx').textContent=full;$('nx').style.visibility='visible';return;}next();}
+$('dlg').addEventListener('pointerdown',function(e){e.stopPropagation();audio();dlgTap();});
+
+// ---------- the scene with the three of them (hub, intros, outros) ----------
+var POSE0={wicca:'wi-02',sirius:'si-02',loqui:'sit'};
+var POSE={wicca:'wi-02',sirius:'si-01',loqui:'stand',ale:'ac-1'},HOP={wicca:-9,sirius:-9,loqui:-9,ale:-9};
+function hopY(n){var t=NOW-HOP[n];return t<0.45?-Math.sin(t/0.45*Math.PI)*3:0;}
+// SC = what the scene shows: background, where Ale is (here / in the mirror / on the phone), Loqui, the mirror, a prop.
+var BGF={'bg-brianson':0.87,'bg-brianson2':0.9,'bg-forest':0.76,'bg-parade':0.85,'bg-wall':0.87,'bg-street':0.93,'bg-square':0.7};
+var SET=[{bg:'bg-brianson',ale:'here',lq:null,mir:'pr-mirror'},{bg:'bg-forest',ale:'mirror',lq:'here',mir:'pr-portal'},{bg:'bg-parade',ale:'phone',lq:'here',mir:null},
+ {bg:'bg-brianson2',ale:'here',lq:'mirror',mir:'pr-portal'},{bg:'bg-wall',ale:'mirror',lq:'here',mir:'pr-portal'}];
+var SC={};function setSC(o){SC={bg:o.bg,ale:o.ale,lq:o.lq,mir:o.mir,prop:null};}
+// the mirror, and whoever stands on the other side of it (clipped to the glass)
+// The glass of Ale's portal mirror (pr-portal) is an arch: x 0.29..0.67 of the sprite, y 0.17..0.86, arch 0.1 high.
+// Whoever is on the other side is clipped to that arch, seen from the head down, with a violet tint.
+function mirror(n,mx,gy,MH,inside){var mw=MH*162/254,top=gy-MH;sprH(n,mx,gy,MH);if(!inside)return;
+ var l=mx-mw/2+0.29*mw,r=mx-mw/2+0.67*mw,t=top+0.17*MH,b=top+0.86*MH,ah=MH*0.1;
+ cx.save();cx.beginPath();cx.moveTo(l,b);cx.lineTo(l,t+ah);cx.ellipse((l+r)/2,t+ah,(r-l)/2,ah,0,Math.PI,2*Math.PI);cx.lineTo(r,b);cx.closePath();cx.clip();
+ inside({x:(l+r)/2,t:t,b:b,h:b-t,w:r-l});cx.fillStyle='rgba(150,80,235,.22)';cx.fillRect(l,t,r-l,b-t);cx.restore();}
+// Ale 'in the mirror' = she steps out of the portal: whole body, standing on the floor in front of its right side (no clipping)
+function aleIn(n,x,gy,dy){shade(x,gy+2,CH*1.4);cat(n,x,gy+3+(dy||0),CH*0.95,true);}
+function home(dt){var n=SC.bg||'bg-brianson',f=BGF[n]||0.8,gy=Math.floor(bg(n,H*f,f));
+ // when Ale is not standing on the left, the group moves left so the scene stays centred
+ var o=SC.ale==='here'?0:-W*0.1,MH=CH*(SC.ale==='mirror'?3.6:3.1),mx=W*0.64+o;
+ if(SC.mir)mirror(SC.mir,mx,gy+1,MH,SC.mir==='pr-portal'&&SC.lq==='mirror'?function(G){
+  {var ln=lqs(POSE.loqui==='run'?'stand':POSE.loqui),nw=ok(ln)?SP[ln].naturalWidth:300,nh=ok(ln)?SP[ln].naturalHeight:240,R0=REF[ln.slice(0,2)],kk=Math.min(G.w*0.92*R0/nw,G.h*0.6*R0/nh)/CH;loqui(ln,G.x,G.b-G.h*0.04+hopY('loqui'),kk,true);}}:null);
+ if(SC.ale==='mirror'&&SC.mir)aleIn(POSE.ale,mx+MH*0.16,gy,hopY('ale'));
+ shade(W*0.33+o,gy+2,CH*1.1);shade(W*0.47+o,gy+3,CH*1.1);
+ if(SC.ale==='here'){shade(W*0.14,gy+2,CH*1.5);cat(POSE.ale,W*0.14,gy+3+hopY('ale'),CH);}
+ cat(POSE.wicca,W*0.33+o,gy+2+hopY('wicca'),CH);
+ cat(POSE.sirius,W*0.47+o,gy+5+hopY('sirius'),CH);
+ // Loqui: every pose fully on screen (his sprites have different widths)
+ if(SC.lq==='here'){var ln=lqs(POSE.loqui==='run'?'stand':POSE.loqui),lk=0.85,lw=ok(ln)?SP[ln].naturalWidth*CH*lk/REF[ln.slice(0,2)]:CH*2,lxp=Math.min(SC.ale==='mirror'?W*0.97:W*0.9+o,W-lw/2-1);shade(lxp,gy+3,lw*0.9);loqui(POSE.loqui==='run'?'stand':POSE.loqui,lxp,gy+4+hopY('loqui'),lk,true);}
+ if(SC.prop){var py=gy-CH*3.9+Math.sin(NOW*2.5)*1.5;cx.fillStyle='rgba(255,210,63,.25)';cx.beginPath();cx.arc(W*0.45,py-CH*0.6,CH*1.1,0,7);cx.fill();sprH(SC.prop,W*0.45,py,CH*(SC.prop==='pr-jar'?1.4:0.9));}
+ if(scene==='giftwait'){var gx=W*0.5,gyy=Math.min(H-4,gy+CH*0.9)+Math.sin(NOW*4)*1.5,gh=CH*1.6;cx.fillStyle='rgba(255,210,63,'+(0.25+0.15*Math.sin(NOW*5))+')';cx.beginPath();cx.arc(gx,gyy-gh*0.5,gh*0.9,0,7);cx.fill();sprH('p-gift',gx,gyy,gh);}
+ snowfall(dt);}
+
+// ---------- flow ----------
+var scene='title',G=null,DAY=0;
+function buildCal(){var c=$('cal'),n=openCount(),now=new Date();c.innerHTML='';
+ DAYS.forEach(function(d,i){var b=document.createElement('button');b.className='d';var st=SAVE.st[i];
+  if(i>=n){b.className+=' lock';b.innerHTML='<small>DEC</small><b>'+d+'</b><small>&#128274;</small>';}
+  else if(st){b.className+=' done';b.innerHTML='<small>DEC</small><b>'+d+'</b><i>'+'\u2605\u2605\u2605'.slice(0,st)+'</i>';}
+  else{if(i===n-1)b.className+=' today';b.innerHTML='<small>DEC</small><b>'+d+'</b><small>PLAY!</small>';}
+  b.onclick=function(e){e.stopPropagation();audio();if(i>=n){var ms=new Date(2026,11,d,0,0,0)-now,h=Math.ceil(ms/3600000);toast('Day '+(i+1)+' opens on<br>December '+d+(h>0&&h<48?'<br>(in '+h+' h)':'')+'.<br>Come back then!');SFX.nope();return;}SFX.ok();startDay(i);};
+  c.appendChild(b);});
+ var t=totalStars();$('calh').innerHTML='<b>CHRISTMAS COUNTDOWN</b>'+(t?'\u2605 '+t+' / 15':'one game a day until Christmas');if(t){var mt=document.createElement('button');mt.className='tix';mt.id='mytix';mt.textContent='\ud83c\udf9f MY TICKETS';mt.onclick=function(e){e.stopPropagation();audio();SFX.ok();wallet();};c.appendChild(mt);}}
+function resetPose(){POSE={wicca:POSE0.wicca,sirius:POSE0.sirius,loqui:POSE0.loqui,ale:DAY===3?'al-1':'ac-1'};}
+function hub(){scene='hub';G=null;vis('title',false);vis('tap',false);vis('hud',false);vis('back',false);vis('res',false);vis('ach',false);vis('rules',false);vis('dlg',false);DAY=-1;resetPose();setSC(SAVE.st[0]?{bg:'bg-brianson',ale:'here',lq:'here',mir:'pr-portal'}:SET[0]);buildCal();vis('cal',true,'flex');vis('calh',true);}
+function startDay(i){DAY=i;scene='talk';vis('cal',false);vis('calh',false);resetPose();setSC(SET[i]);say(STORY[i].intro,function(){rules(i);});}
+function rules(i){scene='rules';var g=GAMES[i];$('rk').textContent='DAY '+(i+1)+' \u00b7 DEC '+DAYS[i];$('rt').textContent=g.name;$('rm').innerHTML=g.how;vis('rules',true);}
+$('rgo').onclick=function(e){e.stopPropagation();audio();SFX.ok();vis('rules',false);play(DAY);};
+function play(i){scene='game';vis('dlg',false);conf=[];floats=[];G=GAMES[i];G.start();vis('hud',true);vis('back',true);$('hudt').textContent=G.name;hud('',0);}
+function hud(score,prog){$('huds').innerHTML=score;$('bari').style.width=Math.max(0,Math.min(100,prog*100))+'%';}
+$('back').onclick=function(e){e.stopPropagation();SFX.blip();hub();};
+function finish(stars,line){if(scene!=='game')return;scene='res';vis('hud',false);vis('back',false);var i=DAY;if(stars>SAVE.st[i])SAVE.st[i]=stars;store();SFX.fanfare();buzz([40,60,40]);
+ $('resk').textContent='DAY '+(i+1)+' COMPLETE';$('rest').textContent=GAMES[i].name;$('ress').innerHTML='\u2605\u2605\u2605'.slice(0,stars)+'<s>'+'\u2605\u2605\u2605'.slice(0,3-stars)+'</s>';$('ressc').innerHTML=line+(i<4?'<br><br>A new game opens tomorrow!':'');vis('res',true);}
+$('resgo').onclick=function(e){e.stopPropagation();SFX.ok();vis('res',false);scene='talk';G=null;resetPose();setSC(SET[DAY]);if(DAY===0){SC.mir='pr-portal';SC.lq='here';}say(STORY[DAY].outro,giftWait);};
+// One experience ticket a day, from Ale to Olivia, usable whenever she wants. It appears in the scene; a tap opens it; MY TICKETS in the hub reopens them; SAVE TICKET shares/downloads a PNG.
+var GIFTS=[
+ {pic:'gj-1',an:'gj',t:'A NIGHT UNDER THE STARS',m:'No summit required. A dark spot, a big blanket, hot chocolate in a thermos and aggressive cuddles. You pick the night.'},
+ {pic:'gc-1',an:'gc',t:'A CANI-RANDO WITH LOQUI',m:'A day on the trails around the Cirque de Navacelles, with a picnic. Loqui leads, we follow.'},
+ {pic:'gk-1',an:'gk',t:'DINNER AT HAKKO',m:'To celebrate the parade. Madame RN is uninvited. Ale\u2019s paying.'},
+ {pic:'gs-1',an:'gs',t:'A SPA DAY',m:'After the tear gas, steam. Hammam and hot baths, all afternoon.'},
+ {pic:'gt-1',an:'gt',t:'A WEEKEND IN THE PYRENEES',m:'The Train Jaune up to Font-Romeu and Mont-Louis, snowshoes in the woods and the open-air hot springs of Saint-Thomas. Loqui\u2019s coming too.'}];
+var GI=0,GWALLET=false,TIX={},GANT=0;
+// animated gifts: redraw the picture box of the ticket (same place as in ticket()) over the saved PNG
+function ganim(dt){if(scene!=='gift')return;var g=GIFTS[GI],v=$('ganim'),c=v.getContext('2d');if(!g.an){c.clearRect(0,0,720,1120);return;}GANT+=dt;var n=g.an+'-'+(1+Math.floor(GANT/0.16)%6),im=SP[n];if(!im||!im.naturalWidth)return;c.clearRect(0,0,720,1120);c.fillStyle='#101433';c.fillRect(90,166,540,308);var k=Math.min(520/im.naturalWidth,300/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.imageSmoothingEnabled=false;c.drawImage(im,(720-iw)/2,170+(300-ih)/2,iw,ih);}
+function wrapT(c,t,x,y,w,lh){var ws=t.split(' '),l='',n=0;for(var i=0;i<ws.length;i++){var tt=l?l+' '+ws[i]:ws[i];if(c.measureText(tt).width>w&&l){c.fillText(l,x,y+n*lh);n++;l=ws[i];}else l=tt;}if(l){c.fillText(l,x,y+n*lh);n++;}return y+n*lh;}
+function ticket(i){if(TIX[i])return TIX[i];var g=GIFTS[i],w=720,h=1120,v=document.createElement('canvas');v.width=w;v.height=h;var c=v.getContext('2d');c.imageSmoothingEnabled=false;
+ c.fillStyle='#101433';c.fillRect(0,0,w,h);c.fillStyle='#ffd23f';c.fillRect(14,14,w-28,h-28);c.fillStyle='#101433';c.fillRect(26,26,w-52,h-52);c.fillStyle='#b3202a';c.fillRect(36,36,w-72,h-72);c.fillStyle='#101433';c.fillRect(44,44,w-88,h-88);
+ c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffd23f';c.font='22px P2, monospace';c.fillText('TICKET '+(i+1)+' / 5',w/2,104);
+ c.fillStyle='#ff9ec7';c.font='16px P2, monospace';c.fillText('FROM ALE TO '+NAME.toUpperCase(),w/2,140);
+ var im=SP[g.pic],bh=300,bw=520;if(im&&im.naturalWidth){var k=Math.min(bw/im.naturalWidth,bh/im.naturalHeight);var iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.drawImage(im,(w-iw)/2,170+(bh-ih)/2,iw,ih);}
+ c.fillStyle='#fff';c.font='28px P2, monospace';var y=wrapT(c,g.t,w/2,532,600,44);
+ c.fillStyle='#dfe3ff';c.font='18px P2, monospace';c.textAlign='left';y=wrapT(c,g.m,80,y+34,560,34);
+ var py=Math.max(y+30,800);c.fillStyle='#ffd23f';for(var x=60;x<w-60;x+=24)c.fillRect(x,py,12,4);c.fillStyle='#ffd23f';c.beginPath();c.arc(44,py+2,18,0,7);c.arc(w-44,py+2,18,0,7);c.fill();c.fillStyle='#101433';c.beginPath();c.arc(44,py+2,12,0,7);c.arc(w-44,py+2,12,0,7);c.fill();
+ c.textAlign='center';c.fillStyle='#ffd23f';c.font='22px P2, monospace';c.fillText('USE IT WHENEVER',w/2,py+64);c.fillText('YOU WANT',w/2,py+98);
+ c.fillStyle='#7cf27c';c.font='14px P2, monospace';c.fillText('No expiry date. Show it to Ale.',w/2,py+136);
+ c.fillStyle='#9aa3d6';c.font='12px P2, monospace';c.fillText('CHRISTMAS COUNTDOWN 2026  \u2605  ADMIT 2 + LOQUI',w/2,h-62);
+ var u='';try{u=v.toDataURL('image/png');}catch(e){}
+ // cache only a complete ticket (picture and pixel font loaded); otherwise redraw it as soon as they arrive
+ var ready=im&&im.naturalWidth&&(!document.fonts||document.fonts.check('16px P2'));if(ready)TIX[i]=u;else{var redo=function(){if(scene==='gift'&&GI===i&&!TIX[i])$('gtix').src=ticket(i)||$('gtix').src;};if(im&&!im.naturalWidth)im.addEventListener('load',redo);if(document.fonts&&document.fonts.load)document.fonts.load('16px P2').then(redo,function(){});}
+ return u;}
+function giftWait(){scene='giftwait';SC.prop=null;toast('A ticket came through the mirror!<br>Tap it!');}
+function showGift(i){GI=i;GANT=0;$('gtix').src=ticket(i)||('img/'+GIFTS[i].pic+'.webp');$('gk').textContent=GWALLET?'MY TICKETS':'A TICKET FROM ALE';vis('gprev',GWALLET&&i>0);vis('gnext',GWALLET&&i<4&&SAVE.st[i+1]>0);$('ggo').textContent=GWALLET?'BACK':'KEEP IT';}
+function openGift(){GWALLET=false;scene='gift';$('toast').style.display='none';SFX.fanfare();buzz([40,40,80]);burst(W/2,H*0.45,50);showGift(DAY);vis('gift',true);}
+function wallet(){var f=-1;for(var i=0;i<5;i++)if(SAVE.st[i]>0){f=i;break;}if(f<0)return;GWALLET=true;scene='gift';vis('cal',false);vis('calh',false);showGift(f);vis('gift',true);}
+// inside the Claude artifact viewer, saving goes through the downloads capability (null elsewhere: share sheet / download link / long-press)
+var DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(function(d){DLS=d;},function(){});}catch(e){}
+function saveTicket(){var u=ticket(GI),fn='ticket-'+(GI+1)+'-'+GIFTS[GI].t.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-+$/,'')+'.png';if(!u){toast('Long-press the ticket<br>to save it.');return;}
+ function dl(){var a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Saved! If not,<br>long-press the ticket.');}
+ var b0=atob(u.split(',')[1]),ar=new Uint8Array(b0.length);for(var j=0;j<b0.length;j++)ar[j]=b0.charCodeAt(j);
+ if(DLS){DLS.save({filename:fn,data:ar}).then(function(){toast('Ticket saved!');}).catch(function(e){if(!e||e.code!=='declined')toast('Long-press the ticket<br>to save it.');});return;}
+ try{var fl=new File([ar],fn,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:GIFTS[GI].t}).catch(function(e){if(!e||e.name!=='AbortError')dl();});return;}}catch(e){}
+ dl();}
+$('gsave').onclick=function(e){e.stopPropagation();SFX.ok();saveTicket();};
+$('gprev').onclick=function(e){e.stopPropagation();SFX.ok();for(var i=GI-1;i>=0;i--)if(SAVE.st[i]>0){showGift(i);return;}};
+$('gnext').onclick=function(e){e.stopPropagation();SFX.ok();for(var i=GI+1;i<5;i++)if(SAVE.st[i]>0){showGift(i);return;}};
+$('ggo').onclick=function(e){e.stopPropagation();SFX.ok();vis('gift',false);$('toast').style.display='none';if(GWALLET){GWALLET=false;hub();}else if(DAY===4)achieve();else hub();};
+$('resagain').onclick=function(e){e.stopPropagation();SFX.ok();vis('res',false);scene='game';play(DAY);};
+function achieve(){scene='ach';POSE={wicca:'wi-16',sirius:'si-16',loqui:'joy',ale:'ac-5'};SC.ale='here';SC.prop=null;$('acht').textContent='Merry Christmas, '+NAME+'!';$('achm').textContent=MSG;var t=totalStars();$('achs').textContent='\u2605 '+t+' / 15 STARS';
+ vis('ach',true);SFX.fanfare();burst(W/2,H*0.3,60);}
+$('achback').onclick=function(e){e.stopPropagation();hub();};
+
+// ---------- story (English): the three friends get Christmas ready, and keep the fascists out of it ----------
+var STORY=[
+ {intro:[
+  {who:'ale',p:'sa-1',text:'Brian\u00e7on, December 21st. Snow outside, cats inside, and {N} is four mountains and three motorways away in Fontan\u00e8s.'},
+  {who:'sirius',p:'si-15',text:'Arre, why this tragic face? Christmas is only four days away!'},
+  {who:'ale',p:'sa-5',text:'Because this year I can\u2019t be with {N} for Christmas, Sirius. We\u2019ll see each other in January.'},
+  {who:'wicca',p:'wi-02',text:'January. Or... we use the mirror.'},
+  {who:'sirius',p:'si-13',text:'The bathroom mirror? Wicca, that mirror has seen things, yaar. Zero romance.'},
+  {who:'wicca',p:'wi-12',set:{mir:'pr-portal'},text:'I\u2019m a witch cat. Old spell. Step back.'},
+  {who:'loqui',p:'happy',set:{lq:'here'},text:'WOOF! Hi! Is this Brian\u00e7on? Do you have sticks here?'},
+  {who:'ale',p:'ac-4',text:'Loqui?! The mirror opens straight onto {N}\u2019s living room!'},
+  {who:'wicca',p:'wi-02',text:'It stays open until Christmas night. Then the magic drains. Don\u2019t waste it.'},
+  {who:'ale',p:'ac-2',text:'Then here\u2019s the plan, {N}: one game a day, and after every game a ticket crosses the mirror from me to you. A date for us two, to use whenever you want. On Christmas, the final surprise.'},
+  {who:'sirius',p:'si-01',text:'First gift is strictly mine. Tonight the stars are falling like mad. I\u2019ll catch them in a jar for you. Chalo!'}],
+  outro:[
+  {who:'sirius',p:'si-16',set:{prop:'pr-jar'},text:'Jar is packed, I\u2019m telling you. Simply superb, na?'},
+  {who:'ale',p:'ac-2',text:'For the nights when Fontan\u00e8s is cloudy, {N}. Pop the lid and take a bit of Brian\u00e7on.'},
+  {who:'wicca',p:'wi-12',text:'And someone turned the RN poster outside into confetti.'},
+  {who:'sirius',p:'si-01',text:'Small complimentary service, ji. On the house.'},
+  {who:'loqui',p:'happy',text:'I\u2019ll carry the jar! I\u2019m great at carrying. I only dropped... most things.'},
+  {who:'loqui',p:'joy',set:{prop:null},text:'Delivered! It\u2019s on your table, next to my bowl. Don\u2019t mix them up.'}]},
+ {intro:[
+  {who:'loqui',p:'happy',text:'{N}! {N}! It\u2019s Canicross Day! The Christmas sprint in the Fontan\u00e8s woods!'},
+  {who:'ale',p:'ac-3',text:'I\u2019m cheering from the mirror with tea and a blanket. Peak athleticism.'},
+  {who:'wicca',p:'wi-02',text:'Loqui pulls, {N} holds the leash. The rest of us judge.'},
+  {who:'sirius',p:'si-15',text:'Arre, those logs are full-on booby traps. Jump properly, okay?'},
+  {who:'loqui',p:'happy',text:'Finish the run and Ale reveals half the Christmas plan!'},
+  {who:'ale',p:'ac-4',text:'Only half. The other half takes a trip into town.'},
+  {who:'sirius',p:'si-13',text:'Ooh, suspense! Kya baat hai!'}],
+  outro:[
+  {who:'loqui',p:'joy',text:'We WON! Against whom? Irrelevant. We won.'},
+  {who:'ale',p:'ac-2',text:'Magnificent, all of you. Half the secret: the big finale needs train tickets.'},
+  {who:'wicca',p:'wi-12',text:'Tickets. Mysterious, and slightly unhinged.'},
+  {who:'sirius',p:'si-01',text:'For what, yaar? Tell us!'},
+  {who:'ale',p:'ac-6',text:'Christmas Day. Not one minute early.'},
+  {who:'loqui',p:'sit',text:'I respect secrets. I can\u2019t keep them, but I respect them.'}]},
+ {intro:[
+  {who:'loqui',p:'twirl',text:'The Christmas parade! I found the PERFECT stick. Look at it. LOOK AT IT.'},
+  {who:'wicca',p:'wi-03',text:'It\u2019s a branch, Loqui.'},
+  {who:'loqui',p:'twirl',text:'It\u2019s a BATON.'},
+  {who:'ale',p:'ac-3',text:'I\u2019m on! {N}, hold the phone up, I can only see Loqui\u2019s nose.'},
+  {who:'sirius',p:'si-02',text:'Tiny hiccup: Madame RN is doing a speech at the end. Podium and all.'},
+  {who:'ale',p:'ac-2',text:'Two days before Christmas. Naturally.'},
+  {who:'loqui',p:'twirl',text:'My baton is very good at ending speeches.'},
+  {who:'wicca',p:'wi-12',text:'Sit by the podium. Twirl in time and every clean hit lands on her head.'}],
+  outro:[
+  {who:'sirius',p:'si-16',text:'BONK! Bilkul textbook shot! She ran like her train was leaving.'},
+  {who:'ale',p:'ac-4',text:'I yelled so loud my neighbour knocked on the wall. Best parade ever.'},
+  {who:'loqui',p:'joy',text:'It was an accident. A very accurate accident.'},
+  {who:'wicca',p:'wi-02',text:'Right. The big gift, Ale?'},
+  {who:'ale',p:'ac-6',text:'Tomorrow I grab the tickets downtown. Just one tiny demo between the station and my mirror...'}]},
+ {intro:[
+  {who:'ale',p:'al-1',text:'December 24th. Got the tickets. Mirror closes at noon to recharge. It\u2019s 11:40.'},
+  {who:'wicca',p:'wi-14',text:'And downtown there\u2019s an anti-fascist march. Riot police. Tear gas.'},
+  {who:'ale',p:'al-2',text:'{N} just texted \u201cbe careful.\u201d Too late, I\u2019m already dressed for the weather.'},
+  {who:'sirius',p:'si-14',text:'Arre baba. Black hoodie, mask, backpack. One very stylish shadow.'},
+  {who:'ale',p:'al-1',text:'Tickets are in the pack. They have to survive.'},
+  {who:'loqui',p:'happy',text:'Run, Ale! Kick them back! I\u2019d bite them, but that\u2019s my brand.'}],
+  outro:[
+  {who:'ale',p:'ab-10',text:'Nailed it! 11:59. Envelope cleared the mirror with sixty seconds to spare.'},
+  {who:'sirius',p:'si-16',text:'Too good, I\u2019m telling you. Ale in full action-hero mode.'},
+  {who:'ale',p:'al-1',text:'I smell like tear gas and gingerbread. It lands in Fontan\u00e8s on Christmas morning.'},
+  {who:'wicca',p:'wi-12',text:'Waiting on the other side at dawn. Magic courier, you\u2019re welcome.'},
+  {who:'loqui',p:'happy',text:'Guarding the mirror all night! Zero sleep! (Maybe a quick nap.)'}]},
+ {intro:[
+  {who:'loqui',p:'happy',text:'Merry Christmas! Ale\u2019s envelope made it! But there\u2019s a guy with a bucket outside.'},
+  {who:'wicca',p:'wi-14',text:'Glu Glu. Gluing his own face onto every wall in Fontan\u00e8s. Door included.'},
+  {who:'sirius',p:'si-14',text:'On Christmas morning? Shameless fellow.'},
+  {who:'ale',p:'ac-2',text:'I can lean out with a bucket of Brian\u00e7on snow. The heavy kind.'},
+  {who:'sirius',p:'si-15',text:'Snowball war! Chalo, chalo!'},
+  {who:'loqui',p:'happy',text:'When he bends over to paste... I know my assignment.'},
+  {who:'wicca',p:'wi-02',text:'It\u2019ll taste like centrism, Loqui. Bite anyway.'}],
+  outro:[
+  {who:'ale',p:'ac-6',text:'{N}... you opened it.'},
+  {who:'ale',p:'ac-2',set:{prop:'pr-ticket'},text:'Train tickets. You, me, Loqui. January. Where? Open your gift.'},
+  {who:'sirius',p:'si-16',text:'Arre wah! Genuine! I verified. Only nibbled the corner.'},
+  {who:'wicca',p:'wi-16',text:'Mirror shuts tonight. Christmas lets one person through for one minute.'},
+  {who:'ale',p:'ac-5',set:{ale:'here',prop:null},text:'Using my minute. Come here, {N}. The long one\u2019s in January.'},
+  {who:'loqui',p:'joy',text:'January! That\u2019s a lot of dog days. I\u2019ll count them. I can\u2019t count, I\u2019ll try.'},
+  {who:'ale',p:'ac-4',text:'Merry Christmas, {N}. No pasaran. Save me some gingerbread.'},
+  {who:'ale',p:'ac-5',text:'Tickets are great, sure, but the real gift is us. Can\u2019t wait to hold you again. Je t\u2019aime. \u2764'}]}
+];
+
+// ---------- input ----------
+var PT={down:false,x:0,y:0};
+function rel(e){var r=app.getBoundingClientRect();return {x:(e.clientX-r.left)/PX,y:(e.clientY-r.top)/PX};}
+app.addEventListener('pointerdown',function(e){audio();var p=rel(e);PT.down=true;PT.x=p.x;PT.y=p.y;
+ if(scene==='title'){SFX.ok();hub();return;}
+ if(scene==='giftwait'){openGift();return;}
+ if(scene==='game'&&G&&G.down)G.down(p.x,p.y);});
+app.addEventListener('pointermove',function(e){var p=rel(e);PT.x=p.x;PT.y=p.y;if(scene==='game'&&G&&G.move&&PT.down)G.move(p.x,p.y);});
+window.addEventListener('pointerup',function(){PT.down=false;});
+// iPhone Safari: sound only unlocks on touchend/click; the page must never scroll or bounce
+document.addEventListener('touchend',audio,{passive:true});document.addEventListener('click',audio);
+document.addEventListener('touchmove',function(e){var t=e.target;while(t&&t!==document){if(t.classList&&t.classList.contains('card'))return;t=t.parentNode;}e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+window.addEventListener('pointercancel',function(){PT.down=false;});
+
+// =====================================================================
+// DAY 1 (Dec 21): STAR CATCH. Drag Sirius under the falling stars, dodge the far-right flyers.
+// =====================================================================
+function flyer(x,y,r){cx.save();cx.translate(x,y);cx.rotate(r);cx.fillStyle='#f4f1e6';px(-3.5,-4.5,7,9);cx.fillStyle='#1d2b6e';px(-3.5,-4.5,7,3);cx.fillStyle='#c8262e';px(-3.5,-1.5,7,1);cx.fillStyle='#fff';cx.font='2.4px P2, monospace';cx.textAlign='center';cx.fillText('RN',0,-2);cx.fillStyle='#9a9a9a';px(-2.5,1,5,0.6);px(-2.5,2.4,4,0.6);cx.restore();}
+var catchG={name:'STAR CATCH',how:'<p><em>Drag anywhere</em> to move Sirius and catch stars for the tree. Big stars are worth 3.</p><p>Dodge the far-right flyers: they make Sirius violently ill.</p>',
+ start:function(){this.t=0;this.T=30;this.x=W/2;this.tx=W/2;this.items=[];this.sp=0;this.sb=2.5;this.score=0;this.stun=0;this.yay=0;this.face=1;this.ended=false;},
+ down:function(x){this.tx=x;},move:function(x){this.tx=x;},
+ update:function(dt){var gy=bgY('bg-brianson',H*0.87,0.87);if(this.ended){this.endUpd(dt);return;}this.t+=dt;
+  if(this.stun>0)this.stun-=dt;else{var d=this.tx-this.x,m=Math.min(Math.abs(d),170*dt);if(Math.abs(d)>0.5)this.face=d>0?1:-1;this.x+=d>0?m:-m;}
+  this.x=Math.max(8,Math.min(W-8,this.x));this.yay-=dt;
+  this.sp-=dt;if(this.sp<=0){this.sp=0.42+Math.random()*0.3;var big=Math.random()<0.12;this.items.push({k:big?'B':'s',x:8+Math.random()*(W-16),y:-10,v:(22+Math.random()*12+this.t*0.5)});}
+  this.sb-=dt;if(this.sb<=0){this.sb=1.1+Math.random()*1.1;this.items.push({k:'x',x:8+Math.random()*(W-16),y:-6,v:30+Math.random()*14,r:Math.random()*6});}
+  var top=gy-CH*1.6;
+  for(var i=this.items.length-1;i>=0;i--){var it=this.items[i];it.y+=it.v*dt;if(it.k==='x'){it.r+=dt*3;it.x+=Math.sin(NOW*3+it.r)*dt*8;}
+   if(it.y>top&&it.y<gy-2&&Math.abs(it.x-this.x)<(it.k==='B'?15:12)){this.items.splice(i,1);
+    if(it.k==='x'){if(this.stun<=0){this.stun=0.9;SFX.bump();buzz(60);float('YUCK!',this.x,top-4,'#ff9ec7');}}
+    else{var p=it.k==='B'?3:1;this.score+=p;this.yay=0.3;SFX.star();float('+'+p,it.x,top-2);}continue;}
+   if(it.y>H+10)this.items.splice(i,1);}
+  hud('\u2605 '+this.score,1-this.t/this.T);
+  if(this.t>=this.T){this.ended=true;this.endT=0;this.items=[];this.face=1;burst(this.x,gy-CH*1.3,30);SFX.fanfare();float('TIME! ONE LAST JOB...',W/2,H*0.3);}},
+ // the end: an RN poster on the wall; Sirius walks over and shreds it (Ale's 8-frame strip rs-1..8, poster included).
+ // Strip geometry (px of one 308x470 frame): poster centre +51 from the frame centre, cat -49, feet at y 440.
+ rsg:function(){var k=CH*1.3/190,BX=W*0.6;return {k:k,BX:BX,cat:BX-49*k,pos:BX+51*k,bot:bgY('bg-brianson',H*0.87,0.87)+2+30*k};},
+ endUpd:function(dt){var e=this.endT+=dt,G=this.rsg();
+  if(e>0.6&&e<1.8){var d=G.cat-this.x;this.face=d>=0?1:-1;var mv=Math.min(Math.abs(d),60*dt);this.x+=d>=0?mv:-mv;}
+  var f=e<1.8?0:Math.min(8,1+Math.floor((e-1.8)/0.35));if(f!==this.f){this.f=f;if(f>=4&&f<=7)SFX.shake();if(f===7){SFX.star();buzz(40);burst(G.pos,H*0.8-CH*2.2,24);float('SHREDDED!',G.pos,H*0.8-CH*3.4,'#7cf27c');}}
+  hud('\u2605 '+this.score,0);
+  if(e>=5.4&&!this.fin){this.fin=1;var s=this.score,st=s>=35?3:s>=18?2:1;finish(st,this.score+' stars caught!<br>And one RN poster shredded.');}},
+ draw:function(dt){var gy=bg('bg-brianson',H*0.87,0.87);snowfall(dt);
+  if(this.ended&&this.endT>0.6){var G=this.rsg();if(this.f>=1){sprH('rs-'+this.f,G.BX,G.bot,470*G.k);return;}var L=G.BX-154*G.k,T=G.bot-470*G.k;cx.save();cx.beginPath();cx.rect(L+100*G.k,T,210*G.k,258*G.k);cx.clip();sprH('rs-1',G.BX,G.bot,470*G.k);cx.restore();} // only the poster of the strip's first frame, so it never changes
+  for(var i=0;i<this.items.length;i++){var it=this.items[i];if(it.k==='x')flyer(it.x,it.y-5,Math.sin(it.r)*0.6);else sprH('p-star',it.x,it.y,it.k==='B'?13:8);}
+  var moving=Math.abs(this.tx-this.x)>2&&this.stun<=0;
+  var pose=this.ended?(this.endT>0.6&&this.endT<1.8&&Math.abs(this.rsg().cat-this.x)>1?cyc('sw',5,8,10):'si-01'):this.stun>0?'si-14':this.yay>0?'sw-10':moving?cyc('sw',5,8,10):'si-01';
+  cat(pose,this.x,gy+2,CH*1.35,this.face<0);
+  if(this.stun>0){cx.fillStyle='#7cf27c';for(var k=0;k<3;k++){var a=NOW*8+k*2.1;px(this.x+Math.cos(a)*8,gy-CH*1.4-2+Math.sin(a)*2,1.5,1.5);}}}};
+
+// =====================================================================
+// DAY 3 (Dec 23): MAJORETTE. Loqui twirls his stick in rhythm; every high throw flies to Madame RN's podium (pp-1..4).
+// =====================================================================
+var twirlG={name:'MAJORETTE',how:'<p>Tap when the star hits the <em>green zone</em> for a <em>BONK</em> on Madame RN. Miss, and she drops a slogan.</p><p>Silence her before the speech ends and she bolts.</p>',
+ // Loqui (li-11, sitting, paw up: the stick is held at 0.86 w, 0.4 h) on the left, Madame RN at her podium (pp-2) on the right.
+ lay:function(){var gy=Math.floor(bgY('bg-parade',H*0.85,0.85)),lk=1.05,s=CH*lk/103,lw=263*s,lh=237*s,lx=W*0.3,ph=CH*2.7;
+  return {gy:gy,lx:lx,lk:lk,px:lx-lw/2+0.86*lw,py:gy+2-lh+0.4*lh,L:lh*0.7,mx:W*0.76,ph:ph,hx:W*0.76-ph*0.12,hy:gy+2-ph*0.82};},
+ bar:function(){return {x:W*0.1,y:H*0.915,w:W*0.8,h:7};},
+ start:function(){this.m=0;this.dir=1;this.v=0.7;this.zone=0.22;this.hp=30;this.HP=30;this.combo=0;this.fum=0;this.hits=0;this.sw=0;this.swT=0;this.pol='speak';this.pt=0;this.ended=false;this.endT=0;this.fin=false;this.stun=0;this.say=2.2;this.speech=0;this.SPEECH=45;},
+ down:function(){if(this.ended||this.sw>0||this.stun>0)return;var B=this.bar(),d=Math.abs(this.m-0.5);
+  if(d<this.zone/2){var perfect=d<this.zone/6;this.combo++;this.sw=1;this.swT=0;this.dmg=(perfect?2:1)*(this.combo>=5?2:1);this.perfect=perfect;SFX.jump();burst(B.x+this.m*B.w,B.y,8);}
+  else{this.fum++;this.combo=0;this.stun=0.5;SFX.nope();buzz(80);var L=this.lay();float('MISSED!',L.lx,L.gy-CH*2.6,'#ff9ec7');this.slogan();}},
+ slogan:function(){var L=this.lay(),S=['FRANCE FIRST!','BLAH BLAH!','THE PEOPLE...','MY PROGRAMME!','ORDER!'];this.hp=Math.min(this.HP,this.hp+1);this.pol='shout';this.pt=0;tone(150,0.12,'sawtooth',0.04,110);float(S[Math.floor(Math.random()*S.length)],Math.min(L.mx,W-20),L.hy-10,'#b8b8c8');},
+ update:function(dt){var L=this.lay(),me=this;this.pt+=dt;if(this.stun>0)this.stun-=dt;
+  if(this.ended){this.endT+=dt;if(this.endT>0.9&&this.pol!=='run'){this.pol='run';this.pt=0;SFX.fanfare();}if(this.pol==='run')this.runX=(this.runX||0)+70*dt;
+   if(this.endT>2.6&&!this.fin){this.fin=1;var s=this.fum<=2?3:this.fum<=5?2:1;finish(s,'Madame RN ran off the stage!<br>'+this.hits+' bonks, '+this.fum+' miss'+(this.fum===1?'':'es'));}hud('SPEECH: OVER',0);return;}
+  // the star on the bar
+  if(this.stun<=0){this.m+=this.dir*this.v*dt;if(this.m>1){this.m=1;this.dir=-1;}if(this.m<0){this.m=0;this.dir=1;}}
+  // the swing: the stick flies from Loqui's paw to her head (0.2 s), BONK, and spins back (0.25 s)
+  if(this.sw>0){this.swT+=dt;if(this.sw===1&&this.swT>=0.2){this.sw=2;this.hp=Math.max(0,this.hp-this.dmg);this.hits++;this.pol='hit';this.pt=0;SFX.bump();buzz([20,20,40]);burst(L.hx,L.hy,14);
+     float(this.perfect?'PERFECT BONK!':'BONK!',L.hx,L.hy-8,this.perfect?'#7cf27c':'#ffd23f');if(this.combo>=2)float('x'+this.combo,L.lx,L.gy-CH*2.8,'#ffd23f');
+     this.v=Math.min(1.6,this.v+0.04);this.zone=Math.max(0.1,this.zone-0.006);
+     if(this.hp<=0){this.ended=true;this.endT=0;burst(L.hx,L.hy,50);}}
+   if(this.sw===2&&this.swT>=0.45){this.sw=0;}}
+  if((this.pol==='hit'&&this.pt>0.5)||(this.pol==='shout'&&this.pt>0.6))this.pol='speak';
+  // she keeps talking: every few seconds a slogan gets through
+  this.speech+=dt;this.say-=dt;if(this.say<=0&&this.pol==='speak'){this.say=2.4;this.slogan();}
+  if(this.speech>=this.SPEECH&&!this.ended){this.ended=true;this.endT=0;this.fum+=3;}
+  hud('MADAME RN \u2665 '+this.hp,this.hp/this.HP);},
+ draw:function(dt){var L=this.lay();bg('bg-parade',H*0.85,0.85);snowfall(dt);
+  // Madame RN at her podium (her sprite has the podium in it)
+  var pn={speak:'pp-2',shout:'pp-2',hit:'pp-3',run:'pp-4'}[this.pol],rx=L.mx+(this.runX||0);
+  if(pn!=='pp-4')shade(L.mx,L.gy+2,L.ph*0.7);if(rx<W+40)sprH(pn,rx,L.gy+2+(this.pol==='shout'?-Math.abs(Math.sin(this.pt*20))*1:0),L.ph,pn==='pp-3'); // pp-3 mirrored: the stick comes from Loqui's side
+  shade(L.lx,L.gy+2,CH*1.6);loqui(this.ended&&this.endT>0.9?'happy':'twirl',L.lx,L.gy+2,L.lk);
+  // the stick: twirls in Loqui's paw, flies to her head on a good tap, spins back
+  var x=L.px,y=L.py,a=NOW*9,len=L.L,hide=false;
+  if(this.sw===1){var u=Math.min(1,this.swT/0.2);x=L.px+(L.hx-L.px)*u;y=L.py+(L.hy-L.py)*u-Math.sin(u*Math.PI)*CH*0.8;a=NOW*20;}
+  else if(this.sw===2){var u2=Math.min(1,(this.swT-0.2)/0.25);x=L.hx+(L.px-L.hx)*u2;y=L.hy+(L.py-L.hy)*u2-Math.sin(u2*Math.PI)*CH*0.6;a=NOW*16;}
+  if(this.stun>0){a=0.6;y=L.gy-1;x=L.px+2;}if(this.pol==='hit')hide=true; // her hit pose already has the stick on her head
+  if(!hide&&!(this.ended&&this.endT<0.9&&this.pol==='hit')){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#8a5a2b';px(-len/2,-1,len,2);cx.fillStyle='#5e3b19';px(-len/2,0,len,1);cx.fillStyle='#fff';px(len/2-2,-1.5,3,3);px(-len/2-1,-1.5,3,3);cx.restore();}
+  if(this.ended)return;
+  var B=this.bar(),zx=B.x+(0.5-this.zone/2)*B.w,zw=this.zone*B.w;
+  cx.fillStyle='rgba(16,20,51,.92)';px(B.x-4,B.y-10,B.w+8,B.h+15);cx.fillStyle='#fff';px(B.x-1,B.y-1,B.w+2,B.h+2);cx.fillStyle='#3a3f86';px(B.x,B.y,B.w,B.h);
+  cx.fillStyle='#3fcf5a';px(zx,B.y,zw,B.h);cx.fillStyle='#b5ffc2';px(zx,B.y,zw,1);cx.fillStyle='#9fffb0';px(B.x+(0.5-this.zone/6)*B.w,B.y+1,this.zone/3*B.w,B.h-2);
+  cx.fillStyle='#fff';cx.font='3.5px P2, monospace';cx.textAlign='center';cx.fillText(this.stun>0?'OOPS...':'TAP IN THE GREEN: BONK!',W/2,B.y-4);
+  sprH('p-star',B.x+this.m*B.w,B.y+B.h+2,B.h+6);
+  // how much speech is left
+  var t=1-this.speech/this.SPEECH;cx.fillStyle='rgba(16,20,51,.85)';px(W*0.55,H*0.08+6,W*0.4,5);cx.fillStyle='#b8b8c8';cx.font='2.6px P2, monospace';cx.textAlign='left';cx.fillText('SPEECH',W*0.56,H*0.08+9.6);cx.fillStyle='#c8262e';px(W*0.7,H*0.08+7.5,W*0.24*t,2);}};
+
+
+// =====================================================================
+// DAY 2 (Dec 22): CANICROSS. Loqui pulls, you hold the leash: tap to jump, tap twice for a big jump.
+// =====================================================================
+var runG={name:'CANICROSS',how:'<p>Christmas canicross in the Fontan\u00e8s woods!</p><p><em>Tap</em> to jump. <em>Tap again mid-air</em> for a BIG jump over double obstacles.</p><p>Jump on <em>NOW!</em> Clean streaks build a combo.</p>',
+ LEN:1500,
+ // jump physics: g 240; normal jump vy 112 (0.93 s, 26 high), big jump vy 135 (1.13 s, 38 high)
+ start:function(){this.d=0;this.v=56;this.y=0;this.vy=0;this.air=false;this.dbl=false;this.slow=0;this.inv=0;this.got=0;this.ended=false;this.obs=[];this.st=[];this.combo=0;this.best=0;
+  var x=120;while(x<this.LEN-70){var r=Math.random();
+   if(r<0.22){var o={x:x+9.5,parts:[{x:x,k:'p-log',w:20,h:9},{x:x+19,k:'p-rock',w:16,h:11}],big:true};this.obs.push(o);this.st.push({x:x+9.5,h:44,got:false});x+=100+Math.random()*30;}
+   else{var lg=r<0.6;this.obs.push({x:x,parts:[{x:x,k:lg?'p-log':'p-rock',w:lg?20:16,h:lg?9:11}],big:false});this.st.push({x:x,h:32,got:false});if(Math.random()<0.6)this.st.push({x:x+40,h:6,got:false});x+=70+Math.random()*40;}}
+  this.total=this.st.length;},
+ lx:function(){return W*0.42;},
+ dx:function(o){return o.x-(this.d+this.lx());},
+ // the obstacle ahead that a tap will be for
+  // NOW window: a jump that starts now clears the obstacle (airtime 0.93 s; half of it before the obstacle)
+ win:function(o){var dx=this.dx(o),t=this.v*0.47;return !o.done&&!o.hit&&dx>t-14&&dx<t+10;},
+ front:function(){for(var i=0;i<this.obs.length;i++){var o=this.obs[i];if(this.win(o))return o;}return null;},
+ down:function(){if(this.ended)return;if(!this.air){this.vy=-112;this.air=true;this.dbl=false;SFX.jump();}else if(!this.dbl){this.vy=Math.min(this.vy,0)-95;this.dbl=true;tone(450,0.18,'square',0.05,900);}},
+ update:function(dt){var gy=H*0.8,lx=this.lx(),me=this;if(this.slow>0)this.slow-=dt;if(this.inv>0)this.inv-=dt;
+  this.v=56+30*Math.min(1,this.d/this.LEN);var v=this.ended?0:this.v*(this.slow>0?0.7:1);this.d+=v*dt;
+  if(this.air){this.vy+=240*dt;this.y+=this.vy*dt;if(this.y>=0){this.y=0;this.vy=0;this.air=false;}}
+  var wx=this.d+lx;
+  for(var i=0;i<this.obs.length;i++){var o=this.obs[i];if(o.done)continue;var dx=this.dx(o);
+   for(var p=0;p<o.parts.length;p++){var q=o.parts[p];if(this.inv<=0&&Math.abs(q.x-wx)<q.w*0.3&&-this.y<q.h*0.5){this.slow=0.35;this.inv=0.8;o.hit=1;this.combo=0;SFX.bump();buzz(70);float('OOF!',lx,gy-30,'#ff9ec7');}}
+   if(dx<-22&&!o.done){o.done=1;if(!o.hit){this.combo++;this.best=Math.max(this.best,this.combo);if(this.combo>=2){float('CLEAN x'+this.combo+'!',lx+10,gy-44,this.combo>=5?'#7cf27c':'#ffd23f');tone(600+this.combo*60,0.08,'square',0.04);}}}}
+  // stars: caught when they are inside Loqui's body (about 22 units tall, 24 wide)
+  var up=-this.y;
+  for(var j=0;j<this.st.length;j++){var s=this.st[j];if(!s.got&&Math.abs(s.x-wx)<12&&s.h>up-4&&s.h<up+26){s.got=true;this.got++;SFX.star();float('+1',lx,gy-up-30);}}
+  hud('\u2605 '+this.got+'/'+this.total,this.d/this.LEN);
+  if(!this.ended&&this.d>=this.LEN){this.ended=true;burst(lx,gy-20,40);SFX.fanfare();var f=this.got/this.total;setTimeout(function(){finish(f>=0.7?3:f>=0.4?2:1,me.got+' of '+me.total+' stars grabbed<br>best combo: '+me.best+' clean jumps');},1400);}},
+ draw:function(dt){var gy=H*0.8,lx=this.lx(),off=this.d;bg('bg-forest',gy,0.81,off);snowfall(dt);
+  var step=Math.floor(this.d/7)%4,fx=this.LEN+lx-off;
+  var cs=this.ended?null:step;
+  
+  for(var i=0;i<this.obs.length;i++){var o=this.obs[i];for(var p=0;p<o.parts.length;p++){var q=o.parts[p],sx=q.x-off;if(sx<-30||sx>W+30)continue;sprH(q.k,sx,gy+1,q.h+2);}
+   var ox=o.x-off;if(!o.done&&!o.hit&&ox>lx+4&&ox<W+10){var inW=this.win(o),t=inW?(o.big?'JUMP + TAP!':'JUMP NOW!'):(o.big?'BIG JUMP':'JUMP'),on=inW;
+    cx.font='3.5px P2, monospace';cx.textAlign='center';var w=t.length*3.6+4,ly=gy+17;cx.fillStyle=on?'#ffd23f':'rgba(16,20,51,.85)';px(ox-w/2,ly-5,w,7);cx.fillStyle=on?'#101433':'#ffd23f';cx.fillText(t,ox,ly+0.5);}}
+  for(var j=0;j<this.st.length;j++){var s=this.st[j],ssx=s.x-off;if(s.got||ssx<-10||ssx>W+10)continue;sprH('p-star',ssx,gy-s.h+4+Math.sin(NOW*5+j)*1,8);}
+  var lk=0.62,lh=CH*2.34*lk,ly2=gy+3+this.y;
+  cx.strokeStyle='#c8262e';cx.lineWidth=0.8;cx.beginPath();cx.moveTo(lx-lh*0.05,ly2-lh*0.6);cx.quadraticCurveTo(lx-lh*1.2,ly2-lh*0.2+Math.sin(NOW*9)*1.5,-2,ly2-lh*0.9);cx.stroke();
+  shade(lx,gy+3,CH*1.6);
+  loqui(this.ended?'happy':this.air?'jump':'lw-0'+(5+step),lx,ly2-(this.slow>0?Math.sin(this.slow/0.35*Math.PI)*2:0),lk);
+  // Wicca and Sirius run alongside on the dirt path, a little closer to the viewer (front lane, no obstacles there)
+  var fy=gy+8,wxx=lx+CH*0.9,sxx=lx-CH*0.6,me=this,hop=function(x){var h=0;for(var i=0;i<me.obs.length;i++){var d=me.obs[i].x-me.d-x;if(Math.abs(d)<9)h=Math.max(h,Math.cos(d/9*Math.PI/2)*8);}return h;};shade(sxx,fy,CH*0.7);shade(wxx,fy,CH*0.8);cat(this.ended?'si-16':'sw-0'+(5+(cs+3)%4),sxx,fy-hop(sxx),CH*0.6);cat(this.ended?'wi-16':'ww-0'+(5+(cs+1)%4),wxx,fy-hop(wxx),CH*0.6);
+  if(this.d<70&&!this.ended){cx.globalAlpha=0.8;cx.fillStyle='#fff';cx.font='3.5px P2, monospace';cx.textAlign='center';cx.fillText('TAP WHEN IT SAYS NOW!',W/2,H*0.32);cx.globalAlpha=1;}}};
+
+// =====================================================================
+// DAY 5 (Dec 25): SNOWBALL SHOWDOWN. Glu Glu glues posters on Christmas morning.
+// Tap: Sirius and Wicca throw snowballs at him. When he bends over to glue one, tap: Loqui bites his bottom.
+// =====================================================================
+// =====================================================================
+// DAY 4 (Dec 24): TEAR GAS RUN. Ale, black bloc, crosses the city to Olivia's door.
+// Left half KICK (canisters, sends them back), right half SLIDE (under gas clouds). The first of each pauses until the right tap.
+// =====================================================================
+function hsh(i){var x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x);}
+function city(gy,off){var bands=['#070a1c','#0b1030','#101640','#16205a'];var bh=gy/bands.length;for(var i=0;i<bands.length;i++){cx.fillStyle=bands[i];px(0,i*bh,W,bh+1);}
+ for(var s=0;s<stars.length;s++){var st=stars[s];cx.fillStyle='#7d88c9';px(st[0]*W,st[1]*H*0.5,1,1);}
+ // two rows of buildings, drawn in code until the street background arrives
+ [[0.3,'#1a1f45',0.5],[0.6,'#232a5c',0.38]].forEach(function(L,li){var o=off*L[0],bw=16,i0=Math.floor(o/bw)-1;for(var i=i0;i<i0+W/bw+3;i++){var x=i*bw-o,h=H*(L[2]-0.18+hsh(i+li*99)*0.2),top=gy-h;cx.fillStyle=L[1];px(x,top,bw-1,h);
+   for(var wy=top+3;wy<gy-6;wy+=5)for(var wx=x+2;wx<x+bw-3;wx+=4){var r=hsh(i*31+wy*7+wx+li);if(r<0.35){cx.fillStyle=r<0.08?'#ffd23f':'#e8b04a';px(wx,wy,2,2);}}}});
+ cx.fillStyle='#2b2d3a';px(0,gy-2,W,H);cx.fillStyle='#4a4d5e';px(0,gy-2,W,1);cx.fillStyle='#d8d8c0';for(var x=-(off%24);x<W;x+=24)px(x,gy+8,10,1);}
+function gascloud(x,y,r,a){cx.fillStyle='rgba(200,205,195,'+(a||0.85)+')';[[0,0,1],[-0.7,0.15,0.7],[0.7,0.1,0.75],[-0.3,-0.45,0.65],[0.35,-0.4,0.6]].forEach(function(c){cx.beginPath();cx.arc(x+c[0]*r,y+c[1]*r,c[2]*r,0,7);cx.fill();});}
+var gasG={name:'TEAR GAS RUN',how:'<p>Sprint to the mirror before noon!</p><p>Left half: <em>KICK</em> canisters back.</p><p>Right half: <em>SLIDE</em> under gas clouds.</p><p>Tap on <em>NOW!</em> The first time, the game waits for you.</p>',
+ LEN:1400,
+ // kick (ab-8): foot tip 142 px ahead of her centre, 120 px up; run (ab-1): front foot 128 px ahead; slide (ab-6) 246 px tall.
+ geo:function(){var K=CH*0.82,k=K/109;return {K:K,k:k,runH:348*k,slH:246*k,foot:128*k,tipX:142*k,tipY:120*k,gw:14};},
+ start:function(){this.d=0;this.v=46;this.slide=0;this.cough=0;this.kick=0;this.got=0;this.kicks=0;this.ended=false;this.endT=0;this.fin=false;this.ob=[];this.st=[];this.pause=null;this.tut={can:0,gas:0};this.pr={k:0,s:0};this.posted=0;
+  var x=130;while(x<this.LEN-80){var r=Math.random();this.ob.push({x:x,k:r<0.5?'can':'gas'});this.st.push({x:x+36,got:false});x+=72+Math.random()*40;}
+  this.total=this.st.length+this.ob.length;},
+ dx:function(o){return o.x-(this.d+W*0.3);},
+ // "NOW" windows: a kick lasts 0.4 s, a slide at least 0.6 s, so tapping in the window always lands
+ win:function(o){var g=this.geo(),dx=this.dx(o);return o.k==='can'?(dx>g.foot-2&&dx<=g.foot+17):(dx>g.gw&&dx<=g.gw+g.foot*0.5+26);},
+ front:function(k){for(var i=0;i<this.ob.length;i++){var o=this.ob[i];if(o.k===k&&!o.gone&&!o.hit&&this.win(o))return o;}return null;},
+ down:function(x,y){if(this.ended)return;var kick=x<W/2;if(kick)this.pr.k=0.2;else this.pr.s=0.2;
+  if(this.pause){if((this.pause==='can')!==kick){SFX.nope();float(kick?'NO: SLIDE!':'NO: KICK!',W/2,H*0.35,'#ff9ec7');return;}this.pause=null;}
+  if(this.cough>0)return;
+  // the action starts right away
+  if(kick){if(this.slide>0)return;this.kick=0.4;tone(300,0.08,'square',0.05,180);}
+  else{if(this.kick>0)return;this.slide=Math.max(this.slide,0.6);tone(220,0.15,'sawtooth',0.04,120);}},
+ update:function(dt){var g=this.geo(),gy=H*0.74,lx=W*0.3;this.pr.k-=dt;this.pr.s-=dt;
+  if(this.ended){this.endT+=dt;if(this.endT>1.0&&!this.posted){this.posted=1;SFX.fanfare();buzz([40,60,40]);burst(lx+g.K*1.6,gy-g.K*1.6,40);float('DELIVERED! 11:59',lx+g.K*1.2,gy-g.runH-6,'#7cf27c');}
+   hud('\u2605 '+this.got+'/'+this.total,1);if(this.endT>3&&!this.fin){this.fin=true;var f=this.got/this.total;finish(f>=0.7?3:f>=0.4?2:1,'The tickets went through the mirror at 11:59!<br>'+this.kicks+' canister'+(this.kicks===1?'':'s')+' kicked back, '+this.got+' of '+this.total+' points');}return;}
+  if(!this.pause){var c=this.front('can'),h=this.front('gas');if(!this.tut.can&&c){this.tut.can=1;this.pause='can';}else if(!this.tut.gas&&h){this.tut.gas=1;this.pause='gas';}}
+  if(this.pause){hud('\u2605 '+this.got+'/'+this.total,this.d/this.LEN);return;}
+  if(this.cough>0)this.cough-=dt;if(this.kick>0)this.kick-=dt;
+  this.v=52+16*Math.min(1,this.d/this.LEN);var v=this.v*(this.cough>0?0.5:1);this.d+=v*dt;
+  // a slide holds while a cloud is passing over her
+  var over=false;for(var a=0;a<this.ob.length;a++){var c2=this.ob[a];if(c2.k==='gas'&&!c2.hit&&Math.abs(this.dx(c2))<g.gw+g.foot*0.5)over=true;}
+  if(this.slide>0){this.slide-=dt;if(over&&this.slide<0.05)this.slide=0.05;}
+  for(var i=0;i<this.ob.length;i++){var o=this.ob[i];if(o.gone||o.hit)continue;var dx=this.dx(o);
+   if(o.k==='can'){
+    if(this.kick>0&&dx<=g.foot+1){o.gone=true;o.fly=0;o.fx=lx+g.tipX;o.fy=gy-g.tipY;this.kick=Math.max(this.kick,0.2);this.kicks++;this.got++;SFX.star();buzz(25);float('RETURN TO SENDER!',lx+12,gy-g.runH-4,'#7cf27c');}
+    else if(dx<=g.foot*0.55){o.hit=true;this.cough=0.8;this.kick=0;SFX.bump();buzz(70);float('*COUGH*',lx,gy-g.runH-4,'#c8c8c0');}}
+   else{
+    if(Math.abs(dx)<g.gw+g.foot*0.3&&this.slide<=0){o.hit=true;this.cough=0.8;SFX.bump();buzz(70);float('*COUGH*',lx,gy-g.runH-4,'#c8c8c0');}
+    else if(dx<-g.gw-g.foot*0.4){o.gone=true;this.got++;SFX.star();float('+1',lx,gy-g.runH-4);}}}
+  for(var j=0;j<this.st.length;j++){var s=this.st[j];if(!s.got&&Math.abs(s.x-(this.d+lx))<6){s.got=true;this.got++;SFX.star();float('+1',lx,gy-g.runH-4);}}
+  for(var q=0;q<this.ob.length;q++)if(this.ob[q].fly!=null)this.ob[q].fly+=dt;
+  hud('\u2605 '+this.got+'/'+this.total,this.d/this.LEN);
+  if(this.d>=this.LEN){this.ended=true;this.endT=0;this.slide=0;this.kick=0;this.cough=0;}},
+ label:function(t,x,y,col,on){cx.font='3.5px P2, monospace';cx.textAlign='center';var w=t.length*3.6+4;cx.fillStyle=on?col:'rgba(16,20,51,.85)';px(x-w/2,y-5,w,7);cx.fillStyle=on?'#101433':col;cx.fillText(t,x,y+0.5);},
+ // the yellow La Poste mailbox at the end of the run (simple code shape)
+ mailbox:function(x,gy,K){var w=K*0.9,h=K*1.1;cx.fillStyle='#3a3a44';px(x-1,gy-K*1.2,2,K*1.2+1);cx.fillStyle='#101433';px(x-w/2-0.5,gy-K*1.2-h-0.5,w+1,h+1);cx.fillStyle='#f5c400';px(x-w/2,gy-K*1.2-h,w,h);
+  cx.fillStyle='#c79a00';px(x-w/2,gy-K*1.2-h,w,1.2);cx.fillStyle='#101433';px(x-w*0.3,gy-K*1.2-h*0.72,w*0.6,1.2);cx.fillStyle='#1d3b8f';cx.font='2.4px P2, monospace';cx.textAlign='center';cx.fillText('POSTE',x,gy-K*1.2-h*0.25);},
+ draw:function(dt){var g=this.geo(),gy=H*0.74,lx=W*0.3,off=this.d,K=g.K;bg('bg-street',gy,0.93,off);snowfall(dt);
+  var blink=Math.floor(NOW*8)%2===0,mbx=this.LEN+lx+K*2.2-off;if(mbx<W+30)mirror('pr-portal',mbx,gy+1,CH*3.1,null);
+  for(var i=0;i<this.ob.length;i++){var o=this.ob[i],sx=o.x-off;if(sx<-40||sx>W+40)continue;var inW=this.win(o)&&!o.gone&&!o.hit,lab=inW?(o.k==='can'?'KICK NOW!':'SLIDE NOW!'):(o.k==='can'?'KICK':'SLIDE');
+   if(o.k==='can'){if(o.fly!=null){var t=o.fly;if(t<1.2)sprH('ab-can',o.fx+t*95,o.fy+20*g.k-t*60+t*t*20,201*g.k);}
+    else{sprH('pr-can-smoke',sx+2,gy+1,17);if(!o.hit&&sx>lx)this.label(lab,sx,gy-21,'#ff9a3c',(inW&&blink)||(this.pause==='can'&&inW));}}
+   else{var bot=gy+1-g.slH-1,ch=g.runH-g.slH+8;sprH('pr-gas-m',sx,bot,ch,false,o.hit?0.5:0.95);if(!o.hit&&sx>lx-g.gw)this.label(lab,sx,bot-ch-4,'#5ab0ff',(inW&&blink)||(this.pause==='gas'&&inW));}}
+  for(var j=0;j<this.st.length;j++){var s=this.st[j],ssx=s.x-off;if(s.got||ssx<-10||ssx>W+10)continue;sprH('p-star',ssx,gy-4+Math.sin(NOW*5+j)*1,7);}
+  var pose;if(this.ended)pose=this.endT<1.2?'al-1':'ab-10';
+  else pose=this.cough>0?'ab-7':this.kick>0?'ab-8':this.slide>0?'ab-6':this.pause?'ab-1':'ab-'+(1+Math.floor(this.d/9)%4);
+  shade(lx,gy+1,K*2);cat(pose,lx,gy+1,K);
+  // the letter flies from her hands into the slot
+  if(this.ended&&this.endT>0.2&&this.endT<1.0){var u=(this.endT-0.2)/0.8,ex=lx+(mbx-lx)*u,ey=gy-g.runH*0.5+(-CH*1.6-(-g.runH*0.5))*u-Math.sin(u*Math.PI)*K;sprH('pr-env',ex,ey,K*0.5);}
+  if(!this.ended){var by=H*0.86,bw=W*0.42,bh=H*0.07;[[W*0.04,'KICK','#ff9a3c',this.pr.k>0,this.pause==='can'],[W*0.54,'SLIDE','#5ab0ff',this.pr.s>0,this.pause==='gas']].forEach(function(B){
+    var glow=B[4]&&Math.floor(NOW*4)%2===0;cx.fillStyle='#101433';px(B[0]-1,by-1,bw+2,bh+2);cx.fillStyle=B[3]||glow?'#fff':B[2];px(B[0],by,bw,bh);cx.fillStyle='#101433';cx.font='5px P2, monospace';cx.textAlign='center';cx.fillText(B[1],B[0]+bw/2,by+bh/2+2.5);});
+   if(this.pause){cx.fillStyle='rgba(16,20,51,.85)';px(W*0.06,H*0.22,W*0.88,22);cx.fillStyle='#ffd23f';cx.font='3.4px P2, monospace';cx.textAlign='center';cx.fillText(this.pause==='can'?'A CANISTER!':'A GAS CLOUD!',W/2,H*0.22+8);cx.fillStyle='#fff';cx.fillText(this.pause==='can'?'TAP KICK TO SEND IT BACK':'TAP SLIDE TO GO UNDER',W/2,H*0.22+16);}}}};
+
+var gluG={name:'SNOWBALL SHOWDOWN',how:'<p><em>Tap anywhere</em> for Ale, Wicca and Sirius to throw snowballs at Glu Glu.</p><p>When he bends over, <em>tap Loqui</em> on the left for the chomp.</p>',
+ HP:30,
+ start:function(){this.hp=this.HP;this.x=W*0.42;this.dir=1;this.st='walk';this.t=0;this.next=1.5;this.balls=[];this.turn=0;this.thr={s:0,w:0,a:0};this.lq='sit';this.lqT=0;this.bites=0;this.hits=0;this.gift=null;this.done=false;this.lx=W*0.1;this.cool=0;this.chomp=false;},
+ K:function(){return CH*0.72;},
+ btK:function(){return this.K()*284/83/310;}, // px of the bite sheet (bt-*) -> units, Glu Glu stands at x 380 of each 543-px cell
+ // throwers (sprites face right, drawn mirrored): Sirius sx-2 paw at 0.05 w from the left, 0.55 h up; Wicca wx-2 paw 0.08 w, 0.6 h up;
+ // Ale al-3 front fist 0.25 w left of her centre, 0.7 h up. Ale leans out of the mirror (portal behind her).
+ TH:{s:{x:0.58,n:'sx',h:1,px:0.45,py:0.55},w:{x:0.73,n:'wx',h:1.1,px:0.42,py:0.6},a:{x:0.9,n:'at',h:0.75,px:0.3,py:0.53}},
+ hand:function(who,gy){var T=this.TH[who],n=T.n+(T.n==='at'?'-3':'-2'),im=SP[n],k=CH*T.h/REF[T.n],w=im?im.naturalWidth*k:CH,h=im?im.naturalHeight*k:CH;return {x:W*T.x-w*T.px,y:gy-h*T.py};},
+ mir:function(gy,won){mirror('pr-portal',W*0.92,gy+1,CH*3.1,null);shade(W*0.9,gy+2,CH*1.3);var ta=this.thr.a;cat(won?'ac-4':ta>0.23?'at-1':ta>0.12?'at-2':ta>0?'at-3':'at-4',W*0.9,gy+2,CH*0.75,!won);},
+ down:function(x,y){if(this.gift){this.tapGift();return;}if(this.done)return;
+  var onLoqui=x<W*0.22;
+  if(onLoqui){if(this.st==='bend'&&this.lq==='sit'){this.lq='cut';this.lqT=0;this.st='bite';this.t=0;this.chomp=false;SFX.jump();buzz(20);}else if(this.lq==='sit'){float('NOT YET...',this.lx,bgY('bg-wall',H*0.87,0.87)-CH*2,'#c8c8c0');SFX.nope();}return;}
+  if(this.cool>0)return;
+  this.cool=0.4;var who='swa'.charAt(this.turn++%3);this.thr[who]=0.35;var gy=bgY('bg-wall',H*0.87,0.87),P=this.hand(who,gy);
+  this.balls.push({x:P.x,y:P.y,x0:P.x,y0:P.y,t:who==='a'?-0.23:0,T:who==='a'?0.5:0.42,big:who==='a'});tone(700,0.08,'square',0.04,400);},
+ tapGift:function(){var g=this.gift;if(g.open)return;g.m++;g.sh=0.15;SFX.shake();buzz(10);if(g.m>=12){g.open=true;SFX.fanfare();buzz([60,40,120]);burst(W/2,H*0.55,90);pop('MERRY CHRISTMAS!',2500);var me=this;setTimeout(function(){var s=me.bites>=3?3:me.bites>=1?2:1;finish(s,'Glu Glu ran away!<br>'+me.hits+' snowballs, '+me.bites+' bite'+(me.bites===1?'':'s')+'.<br>And Ale\u2019s envelope is open!');},2200);}},
+ dmg:function(n,txt,col){this.hp=Math.max(0,this.hp-n);float(txt,this.x,bgY('bg-wall',H*0.87,0.87)-this.K()*3.6,col);if(this.hp<=0&&!this.done){this.done=true;this.st='dizzy';this.t=0;this.balls=[];}},
+ update:function(dt){var gy=bgY('bg-wall',H*0.87,0.87),K=this.K(),me=this;this.t+=dt;if(this.st!=='bend')this.next-=dt;this.cool-=dt;this.thr.s-=dt;this.thr.w-=dt;this.thr.a-=dt;
+  if(this.gift){if(this.gift.sh>0)this.gift.sh-=dt;if(this.gift.open)this.gift.ot=(this.gift.ot||0)+dt;hud('OPEN THE ENVELOPE!',this.gift.m/12);return;}
+  // Glu Glu
+  if(this.st==='walk'){this.x+=this.dir*14*dt;if(this.x>W*0.46)this.dir=-1;if(this.x<W*0.38)this.dir=1;if(this.next<=0){this.st='bend';this.t=0;pop('BITE!',1400);tone(880,0.1,'square',0.05);}}
+  else if(this.st==='bend'){if(this.t>1.6&&this.lq==='sit'){this.st='walk';this.next=2+Math.random()*1.5;}}
+  else if(this.st==='hit'){if(this.t>(this.st==='jump'?0.8:0.6)){this.st='walk';}}
+  else if(this.st==='dizzy'){if(this.t>1.3){this.st='run';this.t=0;SFX.fanfare();}}
+  else if(this.st==='run'){this.x+=70*dt;if(this.x>W+40&&!this.gift){this.lq='trot';this.gift={m:0,open:false,sh:0};pop('HE RAN AWAY! NOW OPEN ALE\u2019S ENVELOPE!',2000);}}
+  // Loqui
+  this.lqT+=dt;var butt=this.x-K*0.45-K*0.96; // where Loqui's centre goes so his mouth (lb-2) meets the bottom in gg-6
+  if(this.lq==='cut'){var bk=this.btK();if(this.lqT>0.18&&!this.chomp){this.chomp=true;this.bites++;SFX.bump();buzz([30,30,60]);burst(this.x-K*0.6,gy-K*1.4,14);this.dmg(6,'CHOMP!','#ff9ec7');}
+   if(this.lqT>1.35){this.lq='back';this.lqT=0;this.lx=this.x-(380-101)*bk;if(!this.done){this.st='walk';this.t=0;this.next=2+Math.random()*1.5;}}}
+  else if(this.lq==='back'){this.lx+=(W*0.1-this.lx)*Math.min(1,dt*6);if(Math.abs(this.lx-W*0.1)<1){this.lx=W*0.1;this.lq='sit';}}
+  // snowballs: arc from the cats to his face
+  for(var i=this.balls.length-1;i>=0;i--){var b=this.balls[i];b.t+=dt;var k=Math.max(0,Math.min(1,b.t/b.T)),tx=this.x+K*0.25,ty=gy-K*3.3;b.x=b.x0+(tx-b.x0)*k;b.y=b.y0+(ty-b.y0)*k-Math.sin(k*Math.PI)*12;
+   if(k>=1){this.balls.splice(i,1);this.hits++;burst(tx,ty,6);SFX.thud();if(this.st==='walk'){this.st='hit';this.t=0;}this.dmg(1,'SPLAT!');}}
+  hud('GLU GLU ♥ '+this.hp,this.hp/this.HP);},
+ draw:function(dt){var K=this.K(),gy=bg('bg-wall',H*0.87,0.87);snowfall(dt);
+  this.mir(gy,this.gift&&this.gift.open);
+  if(this.gift){var g=this.gift,s=g.sh>0?(Math.random()-0.5)*3:0,h=H*(0.07+g.m/12*0.03);sprH('pr-env',W*0.45+s,gy-H*0.08+Math.sin(NOW*3)*1,h);
+   if(g.open){var u=Math.min(1,(g.ot||0)/0.8);sprH('pr-ticket',W*0.45,gy-H*0.08-h*0.6-u*H*0.1,H*0.08);}
+   cat(g.open?'wi-16':'wi-02',W*0.73,gy+2,CH,true);cat(g.open?'si-16':'si-15',W*0.58,gy+3,CH,true);cat('lb-3',W*0.2,gy+3,K);return;}
+  if(this.lq==='cut'){var bk=this.btK(),bf='bt-'+(this.lqT<0.18?1:this.lqT<0.55?2:this.lqT<0.95?3:4);sprH(bf,this.x-(380-271.5)*bk,gy+2+15*bk,440*bk);}
+  else{var pose={walk:cyc('gg',2,3,4),bend:'gg-4',hit:'gx-'+Math.min(3,1+Math.floor(this.t/0.2)),dizzy:'gg-7',run:'gg-8'}[this.st];
+  var flip=this.st==='walk'&&this.dir<0;
+  if(this.st==='walk'&&this.t<0.4&&this.hp===this.HP)pose='gg-1';
+  cat(pose,this.x,gy+2,K,flip);}
+  if(this.st==='bend'&&this.lq==='sit'){var bl=Math.floor(NOW*6)%2;cx.fillStyle='rgba(16,20,51,.85)';var tx=Math.max(22,this.lx);px(tx-21,gy-CH*2.6-6,42,8);cx.fillStyle=bl?'#ffd23f':'#fff';cx.font='3.6px P2, monospace';cx.textAlign='center';cx.fillText('TAP LOQUI!',tx,gy-CH*2.6);cx.fillText('\u25bc',Math.max(4,this.lx),gy-CH*2.6+6+(bl?1:0));}
+  // the two throwers on the right, facing left
+  shade(W*0.58,gy+3,CH*1.3);shade(W*0.73,gy+3,CH*1.5);cat(this.thr.s>0?'sx-2':'sx-1',W*0.58,gy+3,CH,true);cat(this.thr.w>0?'wx-2':'wx-1',W*0.73,gy+3,CH*1.1,true);
+  for(var i=0;i<this.balls.length;i++){var b=this.balls[i];if(b.t<0)continue;cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x,b.y,b.big?3:2.2,0,7);cx.fill();cx.fillStyle='#c9d3ee';px(b.x,b.y,1,1);}
+  if(this.lq==='sit')loqui('sit',this.lx,gy+3,0.72);else if(this.lq!=='cut')cat(this.lq==='back'?'lw-0'+(5+Math.floor(NOW*10)%4):'lb-3',this.lx,gy+3,K,this.lq==='back');}};
+
+var GAMES=[catchG,runG,twirlG,gasG,gluG];
+
+// ---------- loop ----------
+var last=performance.now();
+function frame(now){var dt=Math.min(0.05,(now-last)/1000);last=now;NOW=(now-t0)/1000;
+ cx.setTransform(PX*DPR,0,0,PX*DPR,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+ if(scene==='game'&&G){G.update(dt);G.draw(dt);}else if(scene==='res'&&G){G.draw(dt);}else home(dt);
+ drawConf(dt);drawFloats(dt);ganim(dt);
+ requestAnimationFrame(frame);}
+resize();seedBg();vis('title',true,'flex');vis('tap',true);
+if(Q.og){vis('tap',false);vis('mute',false);}
+requestAnimationFrame(frame);
+window.__T={finish:function(s){finish(s,'test');},achieve:achieve,hub:hub,startDay:startDay,play:function(i){DAY=i;vis('cal',false);vis('calh',false);play(i);},G:function(){return G;},S:SAVE,scene:function(){return scene;}};
+})();
+</script>
+</body>
+</html>
