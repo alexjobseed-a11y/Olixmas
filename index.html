@@ -82,7 +82,7 @@ body{font-family:P2,monospace;color:#fff;-webkit-user-select:none;user-select:no
 <body>
 <div id="app">
   <canvas id="cv"></canvas>
-  <div class="ov" id="title"><h1>COUNTDOWN<br>TO CHRISTMAS</h1><h2>5 days &middot; 5 games<br>with Loqui, Wicca &amp; Sirius</h2><div class="to" id="tto"></div></div>
+  <div class="ov" id="title"><h1>COUNTDOWN<br>TO CHRISTMAS</h1><h2>5 days &middot; 5 games<br>with Ale, Loqui, Wicca &amp; Sirius</h2><div class="to" id="tto"></div></div>
   <div class="ov" id="tap">TAP TO START</div>
   <div class="ov" id="calh"></div>
   <div class="ov" id="cal"></div>
@@ -261,6 +261,8 @@ function home(dt){var n=SC.bg||'bg-brianson',f=BGF[n]||0.8,gy=Math.floor(bg(n,H*
 
 // ---------- flow ----------
 var scene='title',G=null,DAY=0;
+// the title screen shows the same scene as the calendar: Ale, the cats and the mirror (and Loqui once day 1 has opened the portal)
+setSC(SAVE.st[0]?{bg:'bg-brianson',ale:'here',lq:'here',mir:'pr-portal'}:SET[0]);
 function buildCal(){var c=$('cal'),n=openCount(),now=new Date();c.innerHTML='';
  DAYS.forEach(function(d,i){var b=document.createElement('button');b.className='d';var st=SAVE.st[i];
   if(i>=n){b.className+=' lock';b.innerHTML='<small>DEC</small><b>'+d+'</b><small>&#128274;</small>';}
