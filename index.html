@@ -64,6 +64,7 @@ body{font-family:P2,monospace;color:#fff;-webkit-user-select:none;user-select:no
 .card .btn{display:block;width:100%;margin-top:16px;font-size:12px}
 .card .pic{display:block;height:min(130px,17vh);margin:12px auto 0;image-rendering:auto}
 .card .xp{font-size:10px;color:#7cf27c;margin-top:9px}
+#dcan{display:block;width:min(100%,300px,36vh);height:auto;margin:10px auto 0;image-rendering:auto}#dgo{margin-top:14px}
 #gwrap{position:relative;width:min(100%,340px,33.4vh);margin:10px auto 0}#ganim{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #gtix{display:block;width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 #gnav{display:flex;gap:8px;justify-content:center;margin-top:10px}#gnav .btn{width:auto;margin:0}#gnav .sm{flex:0 0 52px;padding:12px 0}#gsave{flex:1 1 auto}#ggo{margin-top:12px}
@@ -101,6 +102,7 @@ body{font-family:P2,monospace;color:#fff;-webkit-user-select:none;user-select:no
     <div class="stars" id="achs" style="font-size:12px"></div>
     <button class="lnk" id="achback">back to the calendar</button>
   </div>
+  <div class="ov card" id="dream"><div class="k">LAST NIGHT&hellip;</div><canvas id="dcan" width="362" height="380"></canvas><div class="m" id="dm" style="text-align:center"></div><button class="btn" id="dgo">GOOD MORNING &#10084;</button></div>
   <div class="ov card" id="gift"><div class="k" id="gk">A TICKET FROM ALE</div><div id="gwrap"><img id="gtix" alt="Ticket"><canvas id="ganim" width="720" height="1120"></canvas></div><div class="s" id="gh">Use it whenever you want.<br>Long-press the ticket to save it.</div><div id="gnav"><button class="btn sm" id="gprev">&#9664;</button><button class="btn" id="gsave">SAVE TICKET</button><button class="btn sm" id="gnext">&#9654;</button></div><button class="btn" id="ggo">KEEP IT</button></div>
   <div class="ov" id="toast"></div>
   <button id="back">&#9664; CALENDAR</button>
@@ -157,7 +159,7 @@ var CH=16; // Sirius' standing height in units; every cat is scaled from it
 var SP={};
 var LIST=['p-gift','p-open','p-pine','p-star','p-tree','p-rock','p-log'];
 ['si','sw','wi','ww','li','lw'].forEach(function(p){for(var k=1;k<=16;k++)LIST.push(p+'-'+(k<10?'0':'')+k);});
-['ab-1','ab-2','ab-3','ab-4','ab-5','ab-6','ab-7','ab-8','ab-9','ab-10','ab-can','bg-square','bg-forest','bg-parade','bg-street','bg-wall','pr-can','pr-can-smoke','pr-gas-s','pr-gas-m','pr-gas-l','pr-window','gg-1','gg-2','gg-3','gg-4','gg-5','gg-6','gg-7','gg-8','lb-1','lb-2','lb-3','bg-brianson','bg-brianson2','ac-1','ac-2','ac-3','ac-4','ac-5','ac-6','al-1','al-2','al-3','al-4','wx-1','wx-2','sx-1','sx-2','pr-mirror','pr-portal','pr-jar','pr-env','pr-ticket','pr-rn','pr-rn-torn','sc-1','sc-2','sc-3','rs-1','rs-2','rs-3','rs-4','rs-5','rs-6','rs-7','rs-8','pp-1','pp-2','pp-3','pp-4','at-1','at-2','at-3','at-4','bt-1','bt-2','bt-3','bt-4','gx-1','gx-2','gx-3','gt-1','gt-2','gt-3','gt-4','gt-5','gt-6','gs-1','gs-2','gs-3','gs-4','gs-5','gs-6','gk-1','gk-2','gk-3','gk-4','gk-5','gk-6','gc-1','gc-2','gc-3','gc-4','gc-5','gc-6','sa-1','sa-2','sa-3','sa-4','sa-5','sa-6','gj-1','gj-2','gj-3','gj-4','gj-5','gj-6'].forEach(function(n){LIST.push(n);});
+['ab-1','ab-2','ab-3','ab-4','ab-5','ab-6','ab-7','ab-8','ab-9','ab-10','ab-can','bg-square','bg-forest','bg-parade','bg-street','bg-wall','pr-can','pr-can-smoke','pr-gas-s','pr-gas-m','pr-gas-l','pr-window','gg-1','gg-2','gg-3','gg-4','gg-5','gg-6','gg-7','gg-8','lb-1','lb-2','lb-3','bg-brianson','bg-brianson2','ac-1','ac-2','ac-3','ac-4','ac-5','ac-6','al-1','al-2','al-3','al-4','wx-1','wx-2','sx-1','sx-2','pr-mirror','pr-portal','pr-jar','pr-env','pr-ticket','pr-rn','pr-rn-torn','sc-1','sc-2','sc-3','rs-1','rs-2','rs-3','rs-4','rs-5','rs-6','rs-7','rs-8','pp-1','pp-2','pp-3','pp-4','at-1','at-2','at-3','at-4','bt-1','bt-2','bt-3','bt-4','gx-1','gx-2','gx-3','gt-1','gt-2','gt-3','gt-4','gt-5','gt-6','gs-1','gs-2','gs-3','gs-4','gs-5','gs-6','gk-1','gk-2','gk-3','gk-4','gk-5','gk-6','gc-1','gc-2','gc-3','gc-4','gc-5','gc-6','sa-1','sa-2','sa-3','sa-4','sa-5','sa-6','gj-1','gj-2','gj-3','gj-4','gj-5','gj-6','dr-1','dr-2','dr-3','dr-4','dr-5','dr-6'].forEach(function(n){LIST.push(n);});
 LIST.forEach(function(n){var i=new Image();i.src='img/'+n+'.webp';SP[n]=i;});
 function ok(n){var i=SP[n];return i&&i.complete&&i.naturalWidth>0;}
 // draw sprite n, bottom centre at (x,y), sc units per pixel
@@ -290,6 +292,13 @@ var GIFTS=[
  {pic:'gs-1',an:'gs',t:'A SPA DAY',m:'After the tear gas, steam. Hammam and hot baths, all afternoon.'},
  {pic:'gt-1',an:'gt',t:'A WEEKEND IN THE PYRENEES',m:'The Train Jaune up to Font-Romeu and Mont-Louis, snowshoes in the woods and the open-air hot springs of Saint-Thomas. Loqui\u2019s coming too.'}];
 var GI=0,GWALLET=false,TIX={},GANT=0;
+// Dec 23 surprise: the first time Oli opens the card from the 23rd on, a dream card (Ale blows a kiss in her dream) shows once before the calendar.
+// ?dream=1 forces it (for Ale's checks). Dormant until the dr-1..6 frames exist.
+var DREAM_MSG='I came through the mirror while you were sleeping. Sweet dreams were the only gift I couldn\u2019t wrap. \u2764 Ale',DT=0;
+function dreamDue(){return ok('dr-1')&&(Q.dream||(!SAVE.dream&&openCount()>=3));}
+function dream(){scene='dream';DT=0;vis('title',false);vis('tap',false);setSC(SAVE.st[0]?{bg:'bg-brianson',ale:'here',lq:'here',mir:'pr-portal'}:SET[0]);$('dm').textContent=DREAM_MSG;vis('dream',true);SFX.fanfare();}
+function dreamDraw(dt){if(scene!=='dream')return;DT+=dt;var im=SP['dr-'+(1+Math.floor(DT/0.22)%6)],v=$('dcan');if(!im||!im.naturalWidth)return;if(v.width!==im.naturalWidth||v.height!==im.naturalHeight){v.width=im.naturalWidth;v.height=im.naturalHeight;}var c=v.getContext('2d');c.clearRect(0,0,v.width,v.height);c.drawImage(im,0,0);}
+$('dgo').onclick=function(e){e.stopPropagation();SFX.ok();SAVE.dream=1;store();vis('dream',false);hub();};
 // animated gifts: redraw the picture box of the ticket (same place as in ticket()) over the saved PNG
 function ganim(dt){if(scene!=='gift')return;var g=GIFTS[GI],v=$('ganim'),c=v.getContext('2d');if(!g.an){c.clearRect(0,0,720,1120);return;}GANT+=dt;var n=g.an+'-'+(1+Math.floor(GANT/0.16)%6),im=SP[n];if(!im||!im.naturalWidth)return;c.clearRect(0,0,720,1120);c.fillStyle='#101433';c.fillRect(90,166,540,308);var k=Math.min(520/im.naturalWidth,300/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.imageSmoothingEnabled=false;c.drawImage(im,(720-iw)/2,170+(300-ih)/2,iw,ih);}
 function wrapT(c,t,x,y,w,lh){var ws=t.split(' '),l='',n=0;for(var i=0;i<ws.length;i++){var tt=l?l+' '+ws[i]:ws[i];if(c.measureText(tt).width>w&&l){c.fillText(l,x,y+n*lh);n++;l=ws[i];}else l=tt;}if(l){c.fillText(l,x,y+n*lh);n++;}return y+n*lh;}
@@ -417,7 +426,7 @@ var STORY=[
 var PT={down:false,x:0,y:0};
 function rel(e){var r=app.getBoundingClientRect();return {x:(e.clientX-r.left)/PX,y:(e.clientY-r.top)/PX};}
 app.addEventListener('pointerdown',function(e){audio();var p=rel(e);PT.down=true;PT.x=p.x;PT.y=p.y;
- if(scene==='title'){SFX.ok();hub();return;}
+ if(scene==='title'){SFX.ok();if(dreamDue())dream();else hub();return;}
  if(scene==='giftwait'){openGift();return;}
  if(scene==='game'&&G&&G.down)G.down(p.x,p.y);});
 app.addEventListener('pointermove',function(e){var p=rel(e);PT.x=p.x;PT.y=p.y;if(scene==='game'&&G&&G.move&&PT.down)G.move(p.x,p.y);});
@@ -692,7 +701,7 @@ var last=performance.now();
 function frame(now){var dt=Math.min(0.05,(now-last)/1000);last=now;NOW=(now-t0)/1000;
  cx.setTransform(PX*DPR,0,0,PX*DPR,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
  if(scene==='game'&&G){G.update(dt);G.draw(dt);}else if(scene==='res'&&G){G.draw(dt);}else home(dt);
- drawConf(dt);drawFloats(dt);ganim(dt);
+ drawConf(dt);drawFloats(dt);ganim(dt);dreamDraw(dt);
  requestAnimationFrame(frame);}
 resize();seedBg();vis('title',true,'flex');vis('tap',true);
 if(Q.og){vis('tap',false);vis('mute',false);}
