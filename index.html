@@ -295,7 +295,7 @@ var GI=0,GWALLET=false,TIX={},GANT=0;
 // Dec 23 surprise: the first time Oli opens the card from the 23rd on, a dream card (Ale blows a kiss in her dream) shows once before the calendar.
 // ?dream=1 forces it (for Ale's checks). Dormant until the dr-1..6 frames exist.
 var DREAM_MSG='I came through the mirror while you were sleeping. Sweet dreams were the only gift I couldn\u2019t wrap. \u2764 Ale',DT=0;
-function dreamDue(){return ok('dq-1')&&(Q.dream||(!SAVE.dream&&openCount()>=3));}
+function dreamDue(){return ok('dq-1')&&(Q.dream||(!SAVE.dream&&openCount()===3));}
 function dream(){scene='dream';DT=0;vis('title',false);vis('tap',false);setSC(SAVE.st[0]?{bg:'bg-brianson',ale:'here',lq:'here',mir:'pr-portal'}:SET[0]);$('dm').textContent=DREAM_MSG;vis('dream',true);SFX.fanfare();}
 function dreamDraw(dt){if(scene!=='dream')return;DT+=dt;var im=SP['dq-'+(1+Math.floor(DT/0.22)%6)],v=$('dcan');if(!im||!im.naturalWidth)return;if(v.width!==im.naturalWidth||v.height!==im.naturalHeight){v.width=im.naturalWidth;v.height=im.naturalHeight;}var c=v.getContext('2d');c.clearRect(0,0,v.width,v.height);c.drawImage(im,0,0);}
 $('dgo').onclick=function(e){e.stopPropagation();SFX.ok();SAVE.dream=1;store();vis('dream',false);hub();};
